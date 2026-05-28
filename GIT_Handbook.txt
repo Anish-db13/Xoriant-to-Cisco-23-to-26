@@ -1,0 +1,115 @@
+CREDENTIALS
+-----------
+User: <YOUR_USERNAME>
+PAT: <YOUR_GITHUB_PAT>
+LFS Token: <YOUR_LFS_TOKEN>
+Generate here - https://gitlfs.cisco.com/ui/packages
+
+git config --global lfs.url https://<YOUR_USERNAME>:<YOUR_LFS_TOKEN>@gitlfs.cisco.com/artifactory/api/lfs/firepower-lfs
+
+# P4 TO GIT QUICK REFERENCE
+
+  p4 sync -f          =>  git pull --rebase
+  p4 sync <file>      =>  git restore <file>
+  p4 edit <file>      =>  (Not needed - just edit directly)
+  p4 add <file>       =>  git add <file>
+  p4 delete <file>    =>  git rm <file>
+  p4 revert <file>    =>  git restore <file>
+  p4 revert ...       =>  git restore .
+  p4 diff             =>  git diff
+  p4 shelve           =>  git stash  OR  git commit + git push
+  p4 unshelve         =>  git stash pop  OR  git pull
+  p4 resolve          =>  git merge / git rebase
+  p4 submit           =>  git commit -m "msg" + git push
+
+# SETUP
+
+# Git LFS (Ubuntu/CEL8)
+sudo yum install git-lfs
+git lfs pull
+
+# Clone repo
+git clone --branch uxbridge/FXOS_2_19_MAIN --single-branch https://github.com/cisco-sbg-emu/netsec-fxos.git Negan/
+
+# Fix credential issues
+git config --global --unset-all credential.helper
+export GIT_ASKPASS= 
+export GIT_TERMINAL_PROMPT=1
+
+# EVERYDAY COMMANDS
+
+# SYNC (p4 sync)
+git pull
+git pull --rebase origin private/bazel
+
+# ADD/DELETE (p4 add, p4 delete)
+git add <file>                        # Stage file
+git add .                             # Stage all
+git rm <file>                         # Delete file
+
+# REVERT (p4 revert)
+git restore <file>                    # Discard changes
+git restore .                         # Discard all
+git restore --staged <file>           # Unstage (keep changes)
+
+# DIFF (p4 diff)
+git diff                              # Unstaged changes
+git diff --staged                     # Staged changes
+git diff --name-only uxbridge/FXOS_2_19_MAIN...HEAD
+
+# SUBMIT (p4 submit)
+git add <files> 
+git commit -m "" 
+git push origin private/
+
+# SHELVE/STASH (p4 shelve)
+git stash                             # Save temporarily
+git stash pop                         # Restore stash
+
+# branches
+
+git checkout -b private/    # Create new branch
+git checkout <branch>                 # Switch branch
+git branch                            # List local branches
+git branch -d <branch>                # Delete local branch
+git push origin --delete <branch>     # Delete remote branch
+
+# history
+
+git log -1 --oneline                  # Last commit
+git log -5 --oneline                  # Last 5 commits
+git log -p <file>                     # File history
+
+# restore 
+
+# Restore file from branch/commit
+git restore --source=uxbridge/FXOS_2_19_MAIN --staged --worktree <file>
+git checkout <commit_hash> -- <file>
+
+# Reset (discard all local changes)
+git reset --hard HEAD                 # Reset to last commit
+git fetch origin private/bazel && git reset --hard FETCH_HEAD  # Match remote
+
+# merge and conflicts
+
+git merge uxbridge/FXOS_2_19_MAIN             # Merge branch
+git pull --rebase origin <branch>     # Rebase (cleaner)
+
+# Resolve conflicts
+git status                            # See conflicts
+# Edit files (look for <<<< ==== >>>>)
+git add <file> && git commit          # Mark resolved
+
+# Keep ours/theirs
+git restore --ours --staged --worktree <file>
+git restore --theirs --staged --worktree <file>
+
+# Merge from tag
+git fetch origin tag <tag> && git merge <tag> -m "Sync from <tag>"
+
+git branch --show-current             # Current branch
+git remote -v                         # Remote URL
+git clean -fd                         # Remove untracked files
+git blame <file>                      # Who changed a line
+git reset --soft HEAD~1               # Undo last commit (keep changes)
+git commit --amend -m "new msg"       # Amend last commit

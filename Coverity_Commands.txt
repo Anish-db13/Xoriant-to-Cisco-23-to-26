@@ -1,0 +1,627 @@
+Here is the basic flow of steps we are proposing:
+ 
+1.	Export the build steps from the original idir:
+
+	time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-manage-emit --dir intdir export-json-build --output-file export.json
+
+2.	Modify the paths in export.json to match the new source location.
+
+	In my testing, I swapped every instance of the original source location /home/swright/src to my new source location: /opt/swright/src2
+
+3.	Import the json contents to construct a new idir in my new source location:
+
+	time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-manage-emit --dir intdir import-json-build --input-file export.json --compilation-log compile-log.txt --parallel auto
+	
+	30mins
+	
+	5mins - 7mins
+	
+
+4.	Run desktop analysis on the set of files to be analyzed. You can analyze one or many source files in the same command.
+
+	cov-run-desktop --reference-snapshot latest --url http://localhost:8080 --stream joe-new --auth-key-file myauthkey --dir idir2 joe/queue.c
+
+cov-run-desktop --stream "$COV_STREAM" --dir "$intermediate_dir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm perforce --scm-project-root "$P4_ROOT" --all | tee "$intermediate_dir/saOut.txt"
+
+# Desktop Analysis
+time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Negan/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm perforce --scm-project-root "/workspace/Negan" --analyze-captured-source | tee "/workspace/Negan/image/intdir/saOut.txt"
+
+# Desktop Analysis for Multiple File
+time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Negan/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm perforce --scm-project-root "/workspace/Negan" /workspace/Negan/fxos/infrastructure/qat/mm_user.c /workspace/Negan/path/to/another_file.c | tee "/workspace/Negan/image/intdir/saOut.txt"
+
+# Desktop Analysis for One File
+time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Negan/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm perforce --scm-project-root "/workspace/Negan" /workspace/Negan/fxos/infrastructure/qat/mm_user.c | tee "/workspace/Negan/image/intdir/saOut.txt"
+
+# 
+time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Negan/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm perforce --scm-project-root "/workspace/Negan" /workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c | tee "/workspace/Negan/image/intdir/saOut.txt"
+
+time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Lucille/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm git --scm-project-root "/workspace/Lucille/" /workspace/Lucille/_bazel/bazel/_bazel_andhondi/f933704fff3b2c9e30692fc37855a969/execroot/_main/fxos/infrastructure/qat/mm_user.c | tee "/workspace/Lucille/image/intdir/saOut.txt"
+
+time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Lucille/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm git --scm-project-root "/workspace/Lucille/" /workspace/Lucille/fxos/linux/cisco/meta-cisco/recipes-support/securestorage/files/secure-storage.c | tee "/workspace/Lucille/image/intdir/saOut.txt"
+
+# Analyze Codebase Specific
+/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-analyze --dir "/workspace/Negan/image/intdir" --all --aggressiveness-level high 2>&1 | tee "/workspace/Negan/image/intdir/saOut.txt"
+
+# Reset hostname
+/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-manage-emit --dir intdir reset-host-name
+
+# Analyze
+/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-analyze --dir intdir --all --aggressiveness-level high
+
+# View results
+/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-format-errors --dir intdir
+
+Filtering - 
+
+REPO_DIR=$(echo "$PWD" | sed 's|^/workspace/||' | cut -d'/' -f1)
+BAZEL_HASH=$(ls /workspace/${REPO_DIR}/_bazel/bazel/_bazel_${USER}/ 2>/dev/null | head -1)
+sed -i "s|_bazel_andhondi|_bazel_${USER}|g" /workspace/${REPO_DIR}/image/export.json
+sed -i "s|/workspace/Rick/_bazel|/workspace/${REPO_DIR}/_bazel|g" /workspace/${REPO_DIR}/image/export.json
+sed -i "s|/\([a-f0-9]\{32\}\)/execroot|/${BAZEL_HASH}/execroot|g" /workspace/${REPO_DIR}/image/export.json
+
+REPO_DIR=$(echo "$PWD" | sed 's|^/workspace/||' | cut -d'/' -f1) && BAZEL_HASH=$(ls /workspace/${REPO_DIR}/_bazel/bazel/_bazel_${USER}/ 2>/dev/null | head -1) && sed -i "s|_bazel_andhondi|_bazel_${USER}|g" /workspace/${REPO_DIR}/image/export.json && sed -i "s|/workspace/Rick/_bazel|/workspace/${REPO_DIR}/_bazel|g" /workspace/${REPO_DIR}/image/export.json && sed -i "s|/\([a-f0-9]\{32\}\)/execroot|/${BAZEL_HASH}/execroot|g" /workspace/${REPO_DIR}/image/export.json
+
+Test 1 : clean workspace -> source file change -> download json -> update ws path in the json file ->  generate idir from JSON  -> run cov-run-desktop
+
+mm_user.c 
+
+line173
+
+    int divisor = 0;
+    int result = 0;
+    int fd_test = -1;
+
+    /* COVERITY BUG: DIVIDE_BY_ZERO - division by zero */
+    result = 100 / divisor;
+
+    /* COVERITY BUG: NEGATIVE_RETURNS - passing negative fd to close */
+    close(fd_test);
+
+Test 2 : clean workspace -> source file change -> run a native build -> download json -> update ws path in the json file ->  generate idir from JSON-> run cov-run-desktop
+Test 3 : clean workspace -> source file change -> run a native build -> download json -> tweak json file to make sure work_dir path actually exists -> generate idir from json -> run cov-run-desktop
+
+
+13a2bb177785:/workspace/Negan/image > time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-manage-emit --dir intdir import-json-build --input-file export.json --compilation-log compile-log.txt --parallel auto
+All output from these compiles will be stored in: 
+    compile-log.txt
+Replaying 4273 compilations with 16 processes.
+[STATUS] Compiling source to the intermediate directory
+|0----------25-----------50----------75---------100|
+****************************************************
+Compiled 4273 files successfully.
+
+real    3m39.488s
+user    5m4.805s
+sys     2m38.850s
+13a2bb177785:/workspace/Negan/image > ls intdir/
+emit  tmp
+13a2bb177785:/workspace/Negan/image > time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Negan/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --present-in-reference=false --scm perforce --scm-project-root "/workspace/Negan" /workspace/Negan/fxos/infrastructure/qat/mm_user.c | tee "/workspace/Negan/image/intdir/saOut.txt"
+Coverity Desktop Analysis version 2024.12.0 on Linux 4.18.0-477.75.1.el8_8.x86_64 x86_64
+[STATUS] Getting latest snapshot...
+[STATUS] Getting reference snapshot details...
+[STATUS] Downloading analysis summaries index for snapshot 67104...
+[STATUS] Attempting to capture files not known to the emit...
+[COVERITY WARNING]: /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/template-gcc-config-7/template-gcc-config-7/coverity_config.xml does not exist.  Ignoring the error and continuing.
+[COVERITY WARNING]: /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/template-g++-config-7/template-g++-config-7/coverity_config.xml does not exist.  Ignoring the error and continuing.
+Could not find config file /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/coverity_config.xml or the file is empty
+[NOTE] Unable to capture some input files. Ignoring because of setting.
+There are no files selected for analysis after ignoring uncapturable inputs.
+
+real    0m8.483s
+user    0m0.664s
+sys     0m0.213s
+13a2bb177785:/workspace/Negan/image > ls /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/coverity_config.xml
+/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/coverity_config.xml
+13a2bb177785:/workspace/Negan/image > cat /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/coverity_config.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE coverity SYSTEM "coverity_config.dtd">
+<coverity>
+<!-- Version 2023.12.0 -->
+    <cit_version>1</cit_version>
+    <config>
+      <include>$CONFIGDIR$/template-gcc-config-0/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-0/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-1/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-2/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-1/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-2/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-ld-config-0/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-ar-config-0/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-3/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-3/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-4/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-5/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-4/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-5/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-6/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-6/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-7/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-7/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-gcc-config-8/coverity_config.xml</include>
+      <include>$CONFIGDIR$/template-g++-config-8/coverity_config.xml</include>
+    </config>
+</coverity>
+
+ time /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/bin/cov-run-desktop --stream "fxplatform-temple-tpk" --dir "/workspace/Negan/image/intdir" --reference-snapshot "latest" --set-new-defect-owner false --exit1-if-defects true --scm perforce --scm-project-root "/workspace/Negan" /workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c | tee "/workspace/Negan/image/intdir/saOut.txt"
+Coverity Desktop Analysis version 2024.12.0 on Linux 4.18.0-477.75.1.el8_8.x86_64 x86_64
+[STATUS] Getting latest snapshot...
+[STATUS] Downloading analysis summaries index for snapshot 67104...
+Selected 1 translation unit for analysis:
+* /workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c
+
+[STATUS] Parsing source files...
+[STATUS] Downloading analysis summaries for snapshot 67104...
+|0----------25-----------50----------75---------100|
+****************************************************
+[STATUS] Analyzing...
+[WARNING] The checker "WEAK_PASSWORD_HASH" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[WARNING] The checker "HARDCODED_CREDENTIALS" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[WARNING] The checker "WEAK_GUARD" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[WARNING] The checker "UNENCRYPTED_SENSITIVE_DATA" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[STATUS] Retrieving defect triage data...
+
+Detected 3 defect occurrences that pass the filter criteria.
+
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:211:17: CID 875171 (#1 of 1):
+  Type: Untrusted divisor (TAINTED_SCALAR)
+  Classification: Unclassified
+  Severity: Unspecified
+  Action: Undecided
+  Owner: Unassigned
+  First detected on 2022-02-24.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:178:5: Tainted data flows to a taint sink
+  1. path: Condition "argc <= 1", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:189:5:
+  2. path: Condition "!strcmp("read", argv[1])", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:192:9:
+  3. path: Condition "argc <= 2", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:195:9:
+  4. path: Condition "argv[2][0] != '0'", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:195:9:
+  5. path: Condition "argv[2][1] != 'x'", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:202:9:
+  6. path: Condition "!strcmp("read", argv[1])", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:205:13:
+  7. path: Condition "argc > 3", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:209:13:
+  8. path: Condition "argc > 4", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:209:13:
+  9. path: Condition "strtoul(argv[4], &endptr, 10) > 0", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:211:17:
+  10. tainted_data_transitive: Call to function "strtoul" with tainted argument "**argv" returns tainted data.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:211:17:
+  11. tainted_data: Passing tainted expression "strtoul(argv[4], &endptr, 10)" to "read_data", which uses it as a divisor or modulus.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:97:5: Tainted data flows to a taint sink
+  11.1. path: Condition "size % getpagesize()", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:102:5:
+  11.2. path: Condition "k < nb_loop", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:104:9:
+  11.3. divisor: Using tainted expression "wl" as the divisor in "getpagesize() / wl".
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:211:17:
+  12. remediation: Ensure that tainted values are properly sanitized, by checking that their values are within a permissible range.
+
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:211:17: CID 862723 (#1 of 1):
+  Type: Division or modulo by zero (DIVIDE_BY_ZERO)
+  Classification: Unclassified
+  Severity: Unspecified
+  Action: Undecided
+  Owner: Unassigned
+  First detected on 2022-02-24.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:178:5:
+  1. path: Condition "argc <= 1", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:189:5:
+  2. path: Condition "!strcmp("read", argv[1])", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:192:9:
+  3. path: Condition "argc <= 2", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:195:9:
+  4. path: Condition "argv[2][0] != '0'", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:195:9:
+  5. path: Condition "argv[2][1] != 'x'", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:202:9:
+  6. path: Condition "!strcmp("read", argv[1])", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:205:13:
+  7. path: Condition "argc > 3", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:209:13:
+  8. path: Condition "argc > 4", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:209:13:
+  9. path: Condition "strtoul(argv[4], &endptr, 10) > 0", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:211:17:
+  10. zero_return: Function call "strtoul(argv[4], &endptr, 10)" returns 0.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:211:17:
+  11. divide_by_zero: In function call "read_data", division by expression "strtoul(argv[4], &endptr, 10)" which may be zero has undefined behavior.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:97:5:
+  11.1. path: Condition "size % getpagesize()", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:102:5:
+  11.2. path: Condition "k < nb_loop", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:104:9:
+  11.3. divide_arg: "wl" is used as a divisor in "getpagesize() / wl".
+
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:246:5: CID 855850 (#1 of 1):
+  Type: Argument cannot be negative (NEGATIVE_RETURNS)
+  Classification: Unclassified
+  Severity: Unspecified
+  Action: Undecided
+  Owner: Unassigned
+  First detected on 2021-02-17.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:178:5:
+  1. path: Condition "argc <= 1", taking false branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:188:5:
+  2. negative_return_fn: Function "open("/dev/mmdrv", 2)" returns a negative number.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:188:5:
+  3. assign: Assigning: "memfd" = "open("/dev/mmdrv", 2)".
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:189:5:
+  4. path: Condition "!strcmp("read", argv[1])", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:192:9:
+  5. path: Condition "argc <= 2", taking true branch.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:193:13:
+  6. path: Jumping to label "fail".
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:246:5:
+  7. negative_returns: "memfd" is passed to a parameter that cannot be negative.
+
+cov-run-desktop took 10.6 seconds.
+
+real    0m10.660s
+user    0m3.489s
+sys     0m0.691s
+
+
+Coverity Desktop Analysis version 2024.12.0 on Linux 4.18.0-477.75.1.el8_8.x86_64 x86_64
+[STATUS] Getting latest snapshot...
+[STATUS] Downloading analysis summaries index for snapshot 67104...
+Selected 1 translation unit for analysis:
+* /workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c
+
+[STATUS] Parsing source files...
+[STATUS] Downloading analysis summaries for snapshot 67104...
+|0----------25-----------50----------75---------100|
+****************************************************
+[STATUS] Analyzing...
+[WARNING] The checker "WEAK_PASSWORD_HASH" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[WARNING] The checker "HARDCODED_CREDENTIALS" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[WARNING] The checker "WEAK_GUARD" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[WARNING] The checker "UNENCRYPTED_SENSITIVE_DATA" was disabled for some languages that require running in whole-program mode.
+Disabled for languages:
+  C/C++.
+[STATUS] Retrieving defect triage data...
+
+Detected 1 defect occurrence that passes the filter criteria.
+
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:178:5: CID 1000692 (#1 of 1):
+  Type: Division or modulo by zero (DIVIDE_BY_ZERO)
+  Classification: Unclassified
+  Severity: Unspecified
+  Action: Undecided
+  Owner: Unassigned
+  Defect only exists locally.
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:173:5:
+  1. assignment: Assigning: "divisor" = "0".
+/workspace/Negan/_bazel/bazel/_bazel_andhondi/002751e2310cabf6dd1b62a38d2d812a/execroot/_main/fxos/infrastructure/qat/mm_user.c:178:5:
+  2. divide_by_zero: In expression "100 / divisor", division by expression "divisor" which may be zero has undefined behavior.
+
+cov-run-desktop took 9.9 seconds.
+
+real    0m9.945s
+user    0m3.531s
+sys     0m0.718s 
+
+GIT_ROOT: /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-270/2/saModules/smpsa
+Comparing against target branch: origin/uxbridge/FXOS_2_19_MAIN
+Files to analyze:
+/data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-270/2/saModules/smpsa/fxos/infrastructure/qat/mm_user.c
+Running cov-run-desktop on:
+ /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-270/2/saModules/smpsa/_bazel/bazel/_bazel_fpads/c91e3ae43f424b1b4e44420a3be06774/execroot/_main/fxos/infrastructure/qat/mm_user.c
+Coverity Desktop Analysis version 2024.12.0 on Linux 4.18.0-553.63.1.el8_10.x86_64 x86_64
+[STATUS] Getting latest snapshot...
+[STATUS] Getting reference snapshot details...
+[STATUS] Downloading analysis summaries index for snapshot 69293...
+[STATUS] Attempting to capture files not known to the emit...
+[COVERITY WARNING]: /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/template-gcc-config-7/template-gcc-config-7/coverity_config.xml does not exist.  Ignoring the error and continuing.
+[COVERITY WARNING]: /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/template-g++-config-7/template-g++-config-7/coverity_config.xml does not exist.  Ignoring the error and continuing.
+Could not find config file /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0/config/coverity_config.xml or the file is empty
+[NOTE] Unable to capture some input files. Ignoring because of setting.
+There are no files selected for analysis after ignoring uncapturable inputs.
+
+
+
+WORKSPACE /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa
+CACHE_SITE 
+IP 64.102.17.140
+HOSTNAME rtp5-netapp-ns.cisco.com
+Bazel_PROFILE_LOGS_PATH /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa/bazel-profilelogs
+BAZEL_CACHE_ARGS --remote_upload_local_results=false --remote_cache="https://fp-build-deploy.gen:<YOUR_ARTIFACTORY_TOKEN>@engci-maven.cisco.com/artifactory/bazel-cache-generic/fxplatform/uxbridge/latest/82.19.0.169/FP3K/remote_cache/" --subcommands --execution_log_sort=false
+Using COV_STREAM: fxplatform-temple-tpk-bazel-Git
+==========================================
+Coverity desktop analysis...
+==========================================
+==========================================
+Pulling export.json from artifactory...
+==========================================
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  4  217M    4 9593k    0     0  8235k      0  0:00:27  0:00:01  0:00:26 8228k
+ 18  217M   18 41.0M    0     0  19.1M      0  0:00:11  0:00:02  0:00:09 19.1M
+ 34  217M   34 73.9M    0     0  23.6M      0  0:00:09  0:00:03  0:00:06 23.6M
+ 49  217M   49  106M    0     0  25.7M      0  0:00:08  0:00:04  0:00:04 25.7M
+ 64  217M   64  139M    0     0  27.0M      0  0:00:08  0:00:05  0:00:03 28.0M
+ 79  217M   79  172M    0     0  28.0M      0  0:00:07  0:00:06  0:00:01 32.6M
+ 93  217M   93  203M    0     0  28.5M      0  0:00:07  0:00:07 --:--:-- 32.6M
+100  217M  100  217M    0     0  28.9M      0  0:00:07  0:00:07 --:--:-- 32.7M
+Successfully pulled export.json to /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa/image/export.json
+==========================================
+Fixing paths in export.json for current workspace...
+==========================================
+Current WORKSPACE: /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa
+USER: fpads
+BAZEL_HASH: 50475d25e67e6f527cd54d9311118edc
+grep: write error: Broken pipe
+Original WORKSPACE detected: /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/12/saModules/12/saModules3/FP3Ksa
+Replacing workspace path: /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/12/saModules/12/saModules3/FP3Ksa -> /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa
+Path fixing completed
+==========================================
+Importing export.json to create intdir...
+==========================================
+All output from these compiles will be stored in: 
+    /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa/image/compile-log.txt
+Replaying 9421 compilations with 8 processes.
+Compiled 8475 files successfully.
+
+real	4m55.867s
+user	8m42.503s
+sys	6m28.186s
+Import completed
+==========================================
+Getting Git modified files and running Coverity desktop analysis...
+==========================================
+GIT_ROOT: /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa
+Comparing against target branch: origin/uxbridge/FXOS_2_19_MAIN
+Files to analyze:
+/data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa/fxos/infrastructure/ssp-crashinfo/crashinfo_api.c
+/data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa/fxos/linux/cisco/meta-cisco/recipes-support/securestorage/files/secure-storage.c
+Searching for BitBake file: secure-storage.c
+  Warning: BitBake build path not found for secure-storage.c
+Running cov-run-desktop on:
+  Bazel files:  /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/16/saModules/16/saModules3/FP3Ksa/_bazel/bazel/_bazel_fpads/50475d25e67e6f527cd54d9311118edc/execroot/_main/fxos/infrastructure/ssp-crashinfo/crashinfo_api.c
+  BitBake files: 
+Coverity Desktop Analysis version 2024.12.0 on Linux 4.18.0-553.63.1.el8_10.x86_64 x86_64
+[STATUS] Getting latest snapshot...
+[ERROR] Failed to download snapshot information for the specified date: HTTP code 500: Server replied with error: Stream "fxplatform-temple-tpk-bazel-Git" does not exist or you do not have permission to access it.
+
+real	0m0.854s
+
+
+Step 1 - make all PRODUCT=fxplatform BUILD_ARM_VIRTUAL=1 LINUX_VARIANT= RELEASE=1 FXMGR_BUILD_TYPE=.release
+
+	(COV_BIN) make PLATFORM=fxplatform BUILD_ARM_VIRTUAL=1 build_fxos -> bitbake build
+	
+	intdir - generated
+	
+Step 2 - bazel build - intdir 
+	
+		make PLATFORM=fxplatform BUILD_ARM_VIRTUAL=1 RELEASE=1 COV_BUILD=1 GEN_INTDIR=1 BAZEL=1 all
+		
+		this is not required -> https://jenkins.service.ntd.ciscolabs.com/view/all/job/bazel-cache/job/fxos-covertiy-intdir/
+		
+Step 3 - Merging the intdir of bb and bz
+
+	add-other-hosts
+	
+Step 4 - 
+	
+	export.json for -> bz bb 
+	
+	Artifactory - export.json
+	
+Step 5 -
+
+	Running cov-analyze
+	
+Step 6 -
+
+	Committing defects to Coverity Connect
+	
+	
+cov_helper.sh -> Upload and Push
+
+	make PLATFORM=fxplatform BUILD_ARM_VIRTUAL=1 RELEASE=1 COV_BUILD=1 GEN_INTDIR=1 BAZEL=1 all
+	
+		-> bb cov bz cov 
+		-> merge intdir
+		-> export.json push
+		-> run and commit defects 
+		
+cov_helper.sh -> Reuasge of intdir
+
+	make PLATFORM=fxplatform BUILD_ARM_VIRTUAL=1 RELEASE=1 COV_BUILD=1 BAZEL=1 all
+	
+		-> export.json - bz bb replacing filtering paths and host.
+		-> inport.json
+		-> modified files analysis -> which file bb?
+
+				
+Run: Case 1 - COV_BUILD=1 GEN_INTDIR=1 (Generate Intdir)
+
+Command: make PLATFORM=fxplatform BUILD_ARM_VIRTUAL=1 RELEASE=1 COV_BUILD=1 GEN_INTDIR=1 BAZEL=1 all
+
+Flow:
+
+all → arm_virtual
+    ├── bazel_setup
+    │   ├── gen_netrc          # Creates .netrc for artifactory auth
+    │   └── check_bazel_mod_graph
+    │
+    ├── swims_check
+    │
+    ├── linux_bazel (BitBake with Coverity)
+    │   └── GEN_INTDIR=1 path:
+    │       ├── echo "Running BitBake Build with Coverity..."
+    │       ├── COV_BB_BUILD_CMD make -C ${WORKSPACE}/fxos/linux PROJECT=arm
+    │       │   ↳ cov-build --dir $WORKSPACE/image/intdir \
+    │       │       --disable-scan-transparency-data \
+    │       │       --add-arg --no_use_stage_emit \
+    │       │       --add-arg "-D_COVERITY_NO_STRING_NODEFS_" \
+    │       │       --config coverity_config.xml \
+    │       │       make -C ${WORKSPACE}/fxos/linux PROJECT=arm
+    │       │
+    │       └── COV_BB_BUILD_CMD make -C ${WORKSPACE}/linux TARGET=arm ...
+    │           ↳ (Same cov-build wrapper for wrlinux)
+    │
+    ├── arm_virtual_targets (Bazel with Coverity)
+    │   ├── BAZEL_BUILD_CMD //fxos:arm_virtual_targets
+    │   │   ↳ cov-build -c coverity_config.xml --dir intdir \
+    │   │       --bazel --bazel-extra-compile-mnemonic CxxCompile \
+    │   │       bazel build --config=arm_virtual_release ...
+    │   │
+    │   └── COV_BUILD=1 && GEN_INTDIR=1:
+    │       └── cov_gen_intdir_post → cov_helper.sh gen_intdir
+    │           ├── merge_intdir()
+    │           │   └── cov-manage-emit --dir intdir add-other-hosts
+    │           │
+    │           ├── export_json()
+    │           │   └── cov-manage-emit --dir intdir export-json-build \
+    │           │       --output-file export.json
+    │           │
+    │           ├── push_json()
+    │           │   └── curl -T export.json \
+    │           │       https://...artifactory.../Coverity/ARMV/export.json
+    │           │
+    │           ├── run_analyze()
+    │           │   └── cov-analyze --dir intdir --jvm-max-mem 4096 \
+    │           │       --strip-path $WORKSPACE --all \
+    │           │       --enable=HARDCODED_CREDENTIALS ...
+    │           │
+    │           └── commit_defects()
+    │               └── cov-commit-defects --dir intdir \
+    │                   --stream fxplatform-uxbridge-armv-bazel-Git \
+    │                   --url https://releng24.cisco.com:8082
+    │
+    ├── linux_rootfs
+    └── arm_virtual_tar
+	
+Case 2 - COV_BUILD=1 (Desktop Analysis)
+
+Command: make PLATFORM=fxplatform BUILD_ARM_VIRTUAL=1 RELEASE=1 COV_BUILD=1 BAZEL=1 all
+
+Flow:
+
+all → arm_virtual
+    ├── bazel_setup
+    │   ├── gen_netrc
+    │   └── check_bazel_mod_graph
+    │
+    ├── swims_check
+    │
+    ├── linux_bazel (Normal BitBake - NO cov-build wrapper)
+    │   └── GEN_INTDIR=0 path:
+    │       ├── make -C ${WORKSPACE}/fxos/linux PROJECT=arm
+    │       └── make -C ${WORKSPACE}/linux TARGET=arm ...
+    │       (No Coverity wrapping - regular build)
+    │
+    ├── arm_virtual_targets (Normal Bazel build)
+    │   ├── BAZEL_BUILD_CMD //fxos:arm_virtual_targets
+    │   │   ↳ bazel build --config=arm_virtual_release ...
+    │   │   (No cov-build wrapper - regular build)
+    │   │
+    │   └── COV_BUILD=1 && GEN_INTDIR=0:
+    │       └── cov_desktop_analysis → cov_helper.sh desktop_analysis
+    │           ├── pull_json()
+    │           │   └── curl -o export.json \
+    │           │       https://...artifactory.../Coverity/ARMV/export.json
+    │           │
+    │           ├── fix_paths()
+    │           │   ├── Detect original WORKSPACE from JSON
+    │           │   ├── sed -i "s|ORIG_WORKSPACE|WORKSPACE|g"
+    │           │   ├── sed -i "s|_bazel_olduser|_bazel_${USER}|g"
+    │           │   ├── sed -i "s|/oldhash/execroot|/${BAZEL_HASH}/execroot|g"
+    │           │   ├── sed -i "s|/home/olduser/|/home/${USER}/|g"
+    │           │   └── sed -i "s|hostname: old|hostname: current|g"
+    │           │
+    │           ├── import_json()
+    │           │   └── cov-manage-emit --dir intdir import-json-build \
+    │           │       --input-file export.json \
+    │           │       --compilation-log compile-log.txt --parallel auto
+    │           │
+    │           └── run_desktop()
+    │               ├── git merge-base HEAD origin/uxbridge/FXOS_2_19_MAIN
+    │               ├── git diff --name-only | grep '\.(c|cpp|h)$'
+    │               ├── Separate files into BB vs BZL paths
+    │               │   ├── fxos/linux/* → BB_FILES (direct path)
+    │               │   └── fxos/*, fxmgr/* → BAZEL_FILES (execroot path)
+    │               │
+    │               └── cov-run-desktop --stream fxplatform-uxbridge-armv-bazel-Git \
+    │                   --dir intdir --reference-snapshot latest \
+    │                   --scm git --scm-project-root $GIT_ROOT \
+    │                   $ALL_FILES | tee intdir/saOut.txt
+    │
+    ├── linux_rootfs
+    └── arm_virtual_tar
+	
+	
+/* COVERITY TEST BUG - RESOURCE_LEAK - Remove after testing */
+static void coverity_test_bug_bazel(void)
+{
+    char *leak_ptr = malloc(100);  /* Intentional leak for Coverity testing */
+    if (leak_ptr) {
+        leak_ptr[0] = 'x';
+    }
+    /* Missing free(leak_ptr) - RESOURCE_LEAK */
+}
+
+/* COVERITY TEST BUG - DIVIDE_BY_ZERO - Remove after testing */
+static int coverity_test_divide_by_zero_bazel(int x)
+{
+    int divisor = 0;
+    return x / divisor;  /* Intentional divide by zero */
+}
+
+/* COVERITY TEST BUG - NULL_RETURNS - Remove after testing */
+static void coverity_test_null_deref_bazel(void)
+{
+    char *ptr = NULL;
+    ptr[0] = 'a';  /* Intentional null pointer dereference */
+}
+
+Using COV_STREAM: fxplatform-temple-tpk
+==========================================
+Coverity desktop analysis...
+==========================================
+==========================================
+Pulling export.json from artifactory...
+==========================================
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  217M  100  217M    0     0  12.5M      0  0:00:17  0:00:17 --:--:-- 14.4M
+Successfully pulled export.json to /workspace/Lucille/image/export.json
+==========================================
+Fixing paths in export.json for current workspace...
+==========================================
+Current WORKSPACE: /workspace/Lucille
+USER: andhondi
+BAZEL_HASH: cache
+grep: write error: Broken pipe
+Original WORKSPACE detected: /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/12/saModules/12/saModules3/FP3Ksa
+Replacing workspace path: /data/precommit/workspace/_FXOS-GIT_Precommit-BAZEL_PR-314/12/saModules/12/saModules3/FP3Ksa -> /workspace/Lucille
+Path fixing completed
+==========================================
+Importing export.json to create intdir...
+==========================================
+All output from these compiles will be stored in: 
+    /workspace/Lucille/image/compile-log.txt
+Replaying 9421 compilations with 16 processes.
+[STATUS] Compiling source to the intermediate directory

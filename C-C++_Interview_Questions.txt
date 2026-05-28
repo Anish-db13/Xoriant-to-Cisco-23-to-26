@@ -1,0 +1,715 @@
+
+Write a program to shift all the nonzero elements to left and zeros to right in a given array.
+
+int arr[] = {1,1,0,0,2};
+int size = sizeof(arr)/sizeof(arr[0]);
+int size = sizeof(arr)/sizeof(int);
+
+
+Reverse Words in a String
+Problem: Given a sentence, reverse the words in place.
+Example:
+Input: "I love C++"
+Output: "C++ love I"
+
+
+Two Sum Problem (Using Hashing)
+Problem: Given an array and a target sum, find two numbers that add up to the target.
+Example:
+Input: {2, 7, 11, 15}, target = 9
+Output: (2, 7)
+
+Reverse a Linked List
+Write a function to reverse a singly linked list.
+
+cpp
+Copy
+Edit
+struct Node {
+    int data;
+    Node* next;
+};
+Node* reverseList(Node* head);
+
+Detect and Remove Loop in Linked List
+Use Floyd’s Cycle Detection Algorithm to find and remove a cycle in a linked list.
+
+
+Merge two sorted linked lists into a single sorted list.
+Example:
+Input: 1 → 3 → 5 and 2 → 4 → 6
+Output: 1 → 2 → 3 → 4 → 5 → 6
+
+
+Implement binary search for a sorted array.
+int binarySearch(int arr[], int n, int key);
+
+Write a function to implement QuickSort in C++.
+void quickSort(int arr[], int low, int high);
+
+Find the Kth Largest Element
+Find the Kth largest element in an unsorted array.
+Example:
+Input: {3, 2, 1, 5, 6, 4}, k = 2
+Output: 5
+
+Generate All Subsets of a String
+Given a string "abc", generate all possible subsets:
+"", "a", "b", "c", "ab", "ac", "bc", "abc"
+
+
+Place N queens on an N × N chessboard so that no two queens attack each other.
+
+Longest Common Subsequence (LCS)
+Given two strings, find the length of the longest common subsequence.
+Example:
+Input: "abcde", "ace"
+Output: 3 (LCS: "ace")
+
+
+Find the minimum number of coins needed to make a given amount.
+Example:
+Coins: {1, 2, 5}, Amount: 11
+Output: 3 (5 + 5 + 1)
+
+Find the Single Non-Repeating Number
+In an array where every element appears twice except one, find the unique element.
+(Solve using XOR)
+Example:
+Input: {4, 1, 2, 1, 2}
+Output: 4
+
+Count the Number of Set Bits
+Write a function to count the number of 1s in the binary representation of a number.
+int countSetBits(int n);
+
+Print Odd and Even Numbers Using Two Threads
+Create two threads, where:
+Thread 1 prints odd numbers
+Thread 2 prints even numbers
+They should print alternately:
+1 2 3 4 5 6 ...
+
+7.2 Implement a Thread-Safe Singleton
+Write a thread-safe Singleton class in C++.
+
+
+
+1. C++ Basics & Syntax
+
+Q1: What is the difference between new and malloc?
+Answer:
+new is an operator in C++ that initializes an object and calls its constructor, while malloc is a C function that allocates memory but does not initialize it.
+new returns a pointer of the correct type, whereas malloc returns a void* that needs to be cast.
+delete should be used with new, while free is used with malloc.
+
+Q2: What is the difference between struct and class in C++?
+Answer:
+By default, members of a struct are public, whereas members of a class are private.
+struct is generally used for plain data structures, while class is used for object-oriented design.
+
+Q3: What are mutable, volatile, and explicit keywords in C++?
+Answer:
+mutable allows a member variable of a const object to be modified.
+volatile tells the compiler that a variable may change at any time, preventing optimizations that assume the value won’t change.
+explicit prevents implicit conversions and is mainly used with constructors.
+
+2. Memory Management & Pointers
+
+Q4: What is a dangling pointer, and how can you avoid it?
+Answer:
+A dangling pointer is a pointer that refers to freed or uninitialized memory.
+To avoid it:
+Set the pointer to nullptr after deleting it.
+Use smart pointers like std::unique_ptr or std::shared_ptr.
+
+Q5: What is the difference between shallow copy and deep copy?
+Answer:
+A shallow copy copies pointers, leading to multiple objects referring to the same memory.
+A deep copy creates a separate memory allocation, ensuring independent objects.
+
+Q6: Explain smart pointers (unique_ptr, shared_ptr, weak_ptr).
+Answer:
+unique_ptr – Owns the object exclusively, can’t be copied.
+shared_ptr – Shared ownership, deleted when all references go out of scope.
+weak_ptr – Non-owning reference to avoid cyclic dependencies in shared_ptr.
+
+3. Object-Oriented Programming (OOP)
+
+Q7: Explain polymorphism and its types in C++.
+Answer:
+Polymorphism allows the same function to behave differently based on the object type.
+Types:
+Compile-time (Static) – Function overloading, Operator overloading.
+Run-time (Dynamic) – Virtual functions and method overriding.
+
+Q8: What is the diamond problem in multiple inheritance, and how does C++ resolve it?
+Answer:
+The diamond problem occurs when a class inherits from two classes that have a common base class, causing ambiguity.
+C++ resolves it using virtual inheritance:
+cpp
+Copy
+Edit
+class A { };
+class B : virtual public A { };
+class C : virtual public A { };
+class D : public B, public C { };
+
+Q9: What is the difference between virtual functions and pure virtual functions?
+Answer:
+A virtual function allows overriding in derived classes but has an implementation in the base class.
+A pure virtual function (= 0) must be overridden by derived classes, making the base class abstract.
+
+4. STL & Algorithms
+
+Q10: What is the difference between std::vector, std::list, and std::deque?
+Answer:
+std::vector – Dynamic array, fast random access, slow insert/delete at the front.
+std::list – Doubly linked list, fast insert/delete but slow random access.
+std::deque – Double-ended queue, fast insert/delete at both ends.
+
+Q11: How does std::unordered_map differ from std::map?
+Answer:
+std::map – Ordered (Red-Black Tree), O(log N) search.
+std::unordered_map – Unordered (Hash Table), O(1) average search time.
+
+Q12: Explain the time complexity of searching in std::set and std::unordered_set.
+Answer:
+std::set – O(log N) (Balanced BST).
+std::unordered_set – O(1) average, O(N) worst case (Hash collisions).
+
+5. Multi-threading & Concurrency
+
+Q13: How does C++ handle multi-threading?
+Answer:
+C++ provides std::thread for multi-threading, along with synchronization primitives like mutex, condition variables, and atomic operations.
+
+Q14: What is a race condition, and how can it be prevented?
+Answer:
+A race condition occurs when multiple threads access and modify shared data simultaneously.
+Prevented using:
+Mutex (std::mutex)
+Locking mechanisms (std::lock_guard, std::unique_lock)
+
+Q15: Explain the role of mutex and condition variables in C++.
+Answer:
+Mutex (std::mutex) – Ensures only one thread can access a resource at a time.
+Condition variables (std::condition_variable) – Allows one thread to wait until another thread signals a condition.
+
+6. Compilation & Build Process
+
+Q16: Explain the difference between compilation and linking.
+Answer:
+Compilation – Converts source code (.cpp) into object files (.o).
+Linking – Combines object files to create an executable (.exe).
+
+Q17: What are static libraries and dynamic libraries?
+Answer:
+Static library (.a or .lib) – Linked at compile-time, increases executable size.
+Dynamic library (.so or .dll) – Loaded at runtime, reduces executable size.
+
+Q18: What are the advantages of using CMake over traditional Makefiles?
+Answer:
+CMake is cross-platform, whereas Makefiles are OS-specific.
+CMake automatically generates Makefiles for different build systems.
+Easier to manage large, modular projects.
+
+
+
+Build Migration Experience
+
+
+Q1: What are the key differences between Make and CMake when migrating a C++ project?
+Answer:
+Make uses manually written rules, whereas CMake is a meta-build system that generates platform-specific build files (Makefiles, Ninja, Visual Studio solutions).
+CMake provides cross-platform support, while Make is more system-dependent.
+Dependency management is explicit in Make, whereas CMake automatically tracks dependencies.
+CMake integrates modern C++ features like target_include_directories and target_link_libraries, reducing global variables and manual linking.
+
+Q2: How do you handle include directories and library dependencies when migrating from Make to CMake?
+Answer:
+Replace -I<path> in Make with target_include_directories(<target> PRIVATE/Public <path>) in CMake.
+Convert LDFLAGS and -l flags into target_link_libraries(<target> PRIVATE <lib>).
+Use find_package() for third-party libraries instead of hardcoding paths.
+Ensure proper scope (PRIVATE, PUBLIC, INTERFACE) for targets to avoid unnecessary recompilation.
+
+Q3: What are common pitfalls when converting Makefile-based builds to CMake?
+Answer:
+Incorrectly handling out-of-source builds, which can cause pollution in source directories.
+Forgetting to explicitly specify the C++ standard (set(CMAKE_CXX_STANDARD 17)).
+Not migrating custom build steps properly (e.g., scripts, code generation).
+Overlooking compiler/linker flags (CMAKE_CXX_FLAGS, CMAKE_EXE_LINKER_FLAGS).
+Misconfiguring dependencies for static and shared libraries (add_library(... STATIC/SHARED)).
+
+Q4: How would you migrate a project with multiple executable and library targets from Make to CMake?
+Answer:
+Define CMakeLists.txt for each module/subproject.
+Use add_library() for static/shared libraries and add_executable() for binaries.
+Ensure modular build structure using add_subdirectory().
+Use target_include_directories() and target_link_libraries() to properly manage dependencies.
+Set up proper installation rules using install(TARGETS ... DESTINATION <path>).
+
+Q5: How do you ensure a successful build migration without breaking existing workflows?
+Answer:
+Maintain parallel Makefile and CMake builds during transition.
+Validate builds using CI/CD pipelines.
+Compare build outputs (nm, ldd, objdump) to ensure no missing symbols.
+Run unit and integration tests before fully switching.
+Gather developer feedback and provide documentation on using CMake.
+
+
+
+4. Build Tools Experience (CMake, Make, GNU, GDB, GCC, Yocto) (7 min)  
+
+
+
+Q1: What are the key differences between CMake and Make?
+Answer:
+Make: Executes build commands as per Makefile, relies on manual rule definitions.
+CMake: A meta-build system that generates build scripts (Makefiles, Ninja, Visual Studio) and is platform-independent.
+Make builds are OS-dependent, while CMake can generate build scripts for multiple platforms.
+Make has implicit dependencies, whereas CMake provides dependency management using target_link_libraries(), find_package(), etc.
+
+Q2: What are the differences between static and shared libraries in GCC?
+Answer:
+Static Library (.a):
+Code is copied into the executable at compile time.
+Increases the binary size but doesn't require external dependencies at runtime.
+Created using:
+ar rcs libmylib.a file1.o file2.o
+gcc main.o -L. -lmylib -o main
+Shared Library (.so):
+Code is loaded dynamically at runtime.
+Reduces binary size and allows versioning.
+Created using:
+gcc -shared -fPIC -o libmylib.so file1.o file2.o
+gcc main.o -L. -lmylib -o main
+export LD_LIBRARY_PATH=.
+
+Q3: How would you debug a segmentation fault using GDB?
+Answer:
+Compile the program with debugging symbols:
+g++ -g main.cpp -o myprog
+Run GDB:
+gdb ./myprog
+Start execution and analyze the crash:
+run
+bt  # Backtrace to see the call stack
+info locals  # Inspect local variables
+print var_name  # Check specific variables
+Set breakpoints:
+break main
+break file.cpp:line_number
+Step through execution:
+next   # Execute next line
+step   # Step into function calls
+
+Q4: What is Yocto, and why is it used in embedded systems?
+Answer:
+Yocto Project is a toolset for creating custom Linux distributions for embedded systems.
+It provides cross-compilation for different architectures (ARM, x86).
+Uses BitBake recipes to build packages.
+Benefits:
+Reduces footprint for resource-constrained devices.
+Enables customization of system components.
+Supports package management and version control.
+Example usage:
+bitbake core-image-minimal
+
+Q5: How does GCC optimize code, and what are some commonly used optimization flags?
+Answer:
+GCC optimization levels:
+-O0: No optimization (default, for debugging).
+-O1: Basic optimizations (reduce code size, remove dead code).
+-O2: More aggressive optimizations (loop unrolling, inlining).
+-O3: Highest level of optimization (vectorization, function cloning).
+-Os: Optimizes for size rather than speed.
+-Ofast: Maximum speed optimizations (unsafe floating-point operations).
+Example usage:
+
+g++ -O2 -march=native -o myprog main.cpp
+Use -flto for link-time optimization and -funroll-loops for loop unrolling.
+
+
+
+
+5. Complex Modular Software Systems (8 min)  
+
+
+
+
+Q1: What are the key principles of designing a modular C++ system?
+Answer:
+Encapsulation: Use classes, namespaces, and access specifiers (private, protected, public) to hide implementation details.
+Separation of Concerns: Keep interfaces (.h) and implementations (.cpp) separate.
+Loose Coupling: Minimize dependencies between modules using abstract classes or dependency injection.
+Reusability: Design generic components using templates and header-only libraries.
+Scalability: Organize code into independent modules with well-defined APIs.
+Design Patterns: Use Factory, Singleton, Strategy for better maintainability.
+
+Q2: How do you ensure minimal dependencies between modules in a large-scale C++ project?
+Answer:
+Use interface-driven design with pure virtual classes (abstract classes).
+Apply Dependency Injection to avoid direct dependencies on concrete implementations.
+Use forward declarations instead of including unnecessary headers.
+Avoid global state; use Singletons cautiously.
+Implement loosely coupled event-driven systems (Observer, Publisher-Subscriber).
+Organize modules into libraries that expose only essential APIs.
+
+Q3: How do you handle cross-module communication in a modular C++ system?
+Answer:
+Observer Pattern: Decouple sender and receiver via event-based communication.
+Message Queues (MQs): Use std::queue or third-party libraries (ZeroMQ, Kafka) for async communication.
+Callbacks & Function Pointers: Allow one module to notify another without direct dependencies.
+Middleware: Use frameworks like gRPC, Protobuf, or DBus for inter-process communication.
+Shared Memory & Sockets: For high-performance, low-latency communication in distributed systems.
+
+Q4: What challenges do you face in maintaining modular software systems, and how do you address them?
+Answer:
+Circular Dependencies: Break them using dependency injection or observer pattern.
+Code Duplication: Refactor common logic into shared libraries or header-only implementations.
+Versioning Issues: Use semantic versioning (v1.0.0) and maintain backward compatibility.
+Performance Overhead: Optimize dynamic linking and use smart pointers (std::unique_ptr, std::shared_ptr) for efficient memory management.
+Build Complexity: Use CMake to modularize builds, separate targets, and manage dependencies cleanly.
+
+Q5: How would you refactor a monolithic C++ application into a modular architecture?
+Answer:
+Identify Functional Boundaries: Separate business logic, UI, data handling, etc.
+Create Independent Modules: Move reusable code into separate libraries.
+Introduce Interfaces & Abstract Classes: Decouple dependencies.
+Use Smart Pointers & RAII: Avoid memory leaks while transitioning.
+Refactor Build System: Use CMake to manage modular components.
+Ensure Backward Compatibility: Keep a stable API while refactoring.
+Implement Unit Tests: Validate modular functionality.
+
+
+
+6. Debugging and Analytical Skills (6 min)  
+
+
+
+Q1: How do you debug a segmentation fault in C++?
+Answer:
+GDB (GNU Debugger):
+gdb ./a.out
+run
+bt  # Backtrace to see where the crash happened
+print var_name  # Inspect variable values
+AddressSanitizer (ASan) (detects memory corruption):
+g++ -fsanitize=address -g main.cpp -o program
+./program
+Valgrind (Memory Leak & Invalid Access Detector):
+valgrind --track-origins=yes ./program
+Common causes of segfaults:
+Dereferencing null/uninitialized pointers.
+Buffer overflows or accessing memory out of bounds.
+Use-after-free errors.
+
+Q2: How do you debug memory leaks in a C++ application?
+Answer:
+Valgrind (Memcheck tool):
+valgrind --leak-check=full --show-leak-kinds=all ./program
+AddressSanitizer (detects leaks and buffer overflows):
+g++ -fsanitize=address -g main.cpp -o program
+./program
+Use Smart Pointers (std::unique_ptr, std::shared_ptr) to avoid manual memory management.
+Check destructors: Ensure all dynamically allocated memory is freed.
+Static Analysis Tools: Use clang-tidy or cppcheck to detect potential leaks.
+
+Q3: How do you debug a multi-threaded C++ application?
+Answer:
+GDB with thread debugging:
+gdb ./program
+info threads  # List all threads
+thread apply all bt  # Get backtrace for all threads
+Helgrind (Valgrind tool for race conditions):
+valgrind --tool=helgrind ./program
+Thread Sanitizer (TSan):
+g++ -fsanitize=thread -g main.cpp -o program
+./program
+Logging with timestamps: Track thread execution order.
+Avoid common pitfalls:
+Data races (use std::mutex, std::atomic).
+Deadlocks (lock ordering, use std::lock).
+
+Q4: How do you analyze performance bottlenecks in a C++ application?
+Answer:
+Profiling with gprof (function-level analysis):
+g++ -pg -o program main.cpp
+./program
+gprof program gmon.out
+Perf (Linux performance tool):
+perf record ./program
+perf report
+Valgrind (Cache and CPU profiling using callgrind):
+valgrind --tool=callgrind ./program
+kcachegrind callgrind.out.*
+Common optimization strategies:
+Use -O2 or -O3 for compiler optimizations.
+Profile hot spots and optimize frequently called functions.
+Optimize memory access patterns for cache efficiency.
+
+Q5: How do you troubleshoot an application that hangs (infinite loop or deadlock)?
+Answer:
+Attach GDB to a running process:
+gdb -p <pid>
+bt  # Get stack trace
+Use strace to track system calls (detect blocked I/O):
+strace -p <pid>
+Use lsof to check file or socket locks:
+lsof -p <pid>
+Use top or htop to check CPU usage (if stuck in an infinite loop).
+Check thread status using info threads in GDB to find which thread is blocked.
+Common causes of hangs:
+Infinite loops (missing loop exit condition).
+Deadlocks (multiple threads waiting on each other).
+Blocking I/O operations.
+
+
+
+7. Requirement Breakdown Skills (6 min)  
+
+Can you describe one of the most complex projects you've worked on? What were the main challenges, and how did you overcome them?
+	
+		Complex project: "In one project, I built a distributed file storage system. The challenge was to ensure data consistency across multiple nodes while handling network partitions. We used Raft for consensus and implemented a custom load balancer to improve performance."
+
+	How do you manage code quality in large-scale projects with multiple contributors?
+		
+		Code quality: "I maintain code quality using linters, automated tests, and code reviews. For large projects, I emphasize writing modular code, and we use tools like Jenkins for continuous integration and testing."
+
+	Have you worked in a distributed team setup? If so, how did you coordinate and manage dependencies across teams?
+	
+		Distributed team: "I worked with a distributed team across three time zones. We used Agile methodologies and tools like Jira, Slack, and Git to manage tasks and dependencies. Daily standups and retrospectives ensured smooth communication."
+
+Q1: How would you break down the development of a configuration management system in C++?
+Answer:
+Define Requirements:
+Read/write configuration from JSON, XML, or INI files.
+Provide runtime configuration updates.
+Support hierarchical configurations (default, environment-specific).
+Design Interfaces:
+ConfigManager class with loadConfig(), getValue(), and setValue().
+Implement Parsing Logic:
+Use nlohmann::json for JSON, TinyXML for XML, or Boost.PropertyTree.
+Ensure Thread Safety:
+Use std::mutex or std::shared_mutex for concurrent access.
+Optimize Performance:
+Cache parsed configurations in memory for quick lookup.
+
+Q2: How would you break down the migration of a legacy C++ system to a modular architecture?
+Answer:
+Analyze the Current System:
+Identify tightly coupled components.
+Document existing dependencies.
+Define Modular Boundaries:
+Separate UI, business logic, and data handling.
+Identify reusable modules.
+Refactor and Abstract Dependencies:
+Use interface-driven design (pure virtual classes).
+Replace global variables with dependency injection.
+Migrate Build System:
+Use CMake to modularize the project.
+Generate shared/static libraries for reusable components.
+Test and Validate:
+Write unit tests for individual modules.
+Ensure performance is not degraded.
+
+Q3: How would you break down the development of a plugin-based architecture in C++?
+Answer:
+Define Requirements:
+Load/unload plugins dynamically at runtime.
+Use a common API for all plugins.
+Design Interfaces:
+IPlugin interface with initialize(), execute(), and shutdown().
+Implement Dynamic Loading:
+Use dlopen/dlsym (Linux) or LoadLibrary (Windows).
+Store function pointers for execution.
+Ensure Isolation & Safety:
+Use shared_ptr for resource management.
+Implement versioning for plugin compatibility.
+Test with Sample Plugins:
+Create sample plugins and validate dynamic loading.
+
+Q4: How would you break down the development of an event-driven messaging system in C++?
+Answer:
+Define Requirements:
+Support event registration, dispatch, and async handling.
+Minimize latency.
+Design Interfaces:
+EventBus class with registerListener(), unregisterListener(), and publishEvent().
+Choose Communication Mechanism:
+Use Observer Pattern for in-process messaging.
+Use ZeroMQ, Kafka, or RabbitMQ for distributed messaging.
+Optimize for Performance:
+Use lock-free queues (e.g., std::atomic, boost::lockfree::queue).
+Implement batch processing for high throughput.
+Test for Concurrency Issues:
+Use Thread Sanitizer (-fsanitize=thread) to detect race conditions.
+
+Q5: How would you break down the implementation of a memory pool allocator in C++?
+Answer:
+Define Requirements:
+Reduce heap allocation overhead.
+Allocate fixed-size memory blocks efficiently.
+Design Interfaces:
+MemoryPool class with allocate() and deallocate().
+Implement Allocation Strategy:
+Use a free list for fast memory reuse.
+Pre-allocate a large chunk and manage memory manually.
+Optimize for Performance:
+Use aligned allocations to avoid cache misses.
+Implement thread-local storage (TLS) to avoid contention.
+Test for Memory Leaks & Fragmentation:
+Use Valgrind (valgrind --leak-check=full).
+Profile allocation patterns with Callgrind/KCachegrind. 
+
+
+
+8. Linux/OS Internals (6 min)  
+
+
+
+
+Q11: Explain virtual memory in Linux.  
+Answer:  
+- Virtual memory allows processes to access more memory than physically available.  
+- Uses paging and swapping to optimize memory usage.  
+- Tools like `vmstat`, `top`, and `/proc/meminfo` help monitor usage.  
+
+Q12: How does fork() and exec() work in Linux?  
+Answer:  
+- `fork()`: Creates a child process with the same memory space.  
+- `exec()`: Replaces the current process image with a new executable.  
+- Example:  
+```cpp
+#include <unistd.h>
+int main() {
+    if (fork() == 0) { // Child process
+        execlp("/bin/ls", "ls", NULL);
+    }
+}
+
+Q1: Explain the difference between a process and a thread in Linux.
+Answer:
+A process is an independent execution unit with its own memory space.
+A thread is a lightweight execution unit that shares the process’s memory.
+Processes communicate via IPC mechanisms (pipes, message queues, shared memory).
+Threads communicate through shared memory and synchronization primitives (mutex, semaphore).
+
+Q2: How does the Linux scheduler determine which process to run?
+Answer:
+Linux uses the Completely Fair Scheduler (CFS) for fair CPU time distribution.
+Each process has a priority and a weight affecting its time slice.
+Uses a red-black tree for efficient scheduling.
+Commands like ps -eo pid,pri,ni,comm and chrt help inspect scheduling policies.
+
+Q3: What happens when you run ls -l in a Linux shell?
+Answer:
+Shell parses and searches for ls (using $PATH).
+Forks a child process to execute ls.
+Executes ls binary using exec() system call.
+System calls like open(), read(), getdents() fetch directory contents.
+Output is written to stdout via write() system call.
+
+Q4: What is the difference between hard links and soft links in Linux?
+Answer:
+Hard Link:
+Points directly to the same inode as the original file.
+Does not break if the original file is deleted.
+Soft Link (Symbolic Link):
+Stores a path reference to the original file.
+Breaks if the target file is deleted.
+Check with ls -li:
+
+ln file.txt hard_link.txt   # Hard link  
+ln -s file.txt soft_link.txt  # Soft link  
+
+Q5: What are signals in Linux? How do you handle them in C++?
+Answer:
+Signals are asynchronous notifications sent to processes.
+Common signals:
+SIGKILL (9): Terminates a process immediately.
+SIGTERM (15): Requests graceful termination.
+SIGSEGV (11): Segmentation fault.
+Handling Signals in C++:
+cpp
+Copy
+Edit
+#include <csignal>
+#include <iostream>
+void signalHandler(int signum) {
+    std::cout << "Received signal: " << signum << std::endl;
+    exit(signum);
+}
+int main() {
+    signal(SIGINT, signalHandler); // Handle Ctrl+C
+    while (1);
+}
+Run and stop with Ctrl+C.
+
+		
+
+9. Project Understanding/Exposure (6 min)  
+
+
+
+Q1: Can you describe a challenging bug you encountered in a project and how you resolved it?
+Answer:
+Problem: A segmentation fault occurred in a multi-threaded logging system under high load.
+Debugging Steps:
+Used gdb and bt (backtrace) to identify the crashing function.
+Enabled AddressSanitizer (-fsanitize=address) to detect memory corruption.
+Found a race condition in shared resource access.
+Solution:
+Replaced std::mutex with a lock-free queue to avoid contention.
+Used Thread Sanitizer (-fsanitize=thread) to verify the fix.
+
+Q2: How do you ensure code maintainability in a long-term C++ project?
+Answer:
+Modular Design: Break components into reusable libraries.
+Code Documentation: Use Doxygen for API references.
+Code Reviews: Enforce coding standards via Git hooks & linters (clang-tidy, cppcheck).
+Testing:
+Unit tests with Google Test (GTest).
+Integration tests to validate module interactions.
+CI/CD Integration: Use Jenkins/GitHub Actions for automated testing and builds.
+
+Q3: Can you explain how you handled a build system migration in a previous project?
+Answer:
+Migrated a large C++ codebase from Make to CMake to support cross-platform builds.
+Challenges Faced:
+Rewriting custom Makefile scripts into CMake logic (add_library, target_include_directories).
+Handling third-party dependencies (FetchContent, find_package).
+Ensuring backward compatibility with legacy configurations.
+Outcome:
+Reduced build times using Ninja + CCache.
+Enabled multi-platform support (Windows/Linux/macOS).
+
+Q4: How did you optimize a resource-intensive C++ application in your project?
+Answer:
+Scenario: A real-time video processing application was experiencing high CPU usage.
+Optimization Strategies:
+Used SIMD intrinsics (AVX, SSE) for parallel computation.
+Minimized memory allocation using memory pools and object reuse.
+Replaced std::mutex locks with read-write locks (std::shared_mutex) to reduce contention.
+Results:
+Achieved a 40% performance improvement.
+Reduced latency from 20ms to 12ms per frame.
+
+Q5: How do you approach integrating third-party libraries into an existing C++ project?
+Answer:
+Evaluate Licensing & Compatibility:
+Check for open-source licenses (MIT, GPL, Apache).
+Ensure C++ standard compatibility.
+Choose Integration Method:
+Use CMake's find_package() for system-installed libraries.
+Use FetchContent or ExternalProject_Add for source-based integration.
+Manage Dependencies:
+Ensure version control (vcpkg, Conan, Bazel).
+Write wrapper classes if needed for abstraction.
+Testing & Validation:
+Run unit tests to ensure the library works as expected.
+Use Valgrind to check for memory leaks.
+
+
+

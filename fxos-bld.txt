@@ -1,0 +1,834 @@
+#------------------------------------------------------------------
+# Copyright (c) 2026 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+#!/bin/bash
+set -e
+
+#=============================================================================
+# fxos-bld - Bazel build wrapper for FXOS platforms
+#=============================================================================
+
+# --- Default Variables ---
+BUILD_TYPE=${BUILD_TYPE:-dbg}
+FXMGR_BUILD_TYPE=${FXMGR_BUILD_TYPE:-.debug}
+CONFIG=${CONFIG:-tpk_dbg}
+SWTARGET=${SWTARGET:-fxos}
+SWTARGET_NO_VARIANT=""
+CPU=${CPU:-x86_64}
+WRITE_BAZEL_CACHE=${WRITE_BAZEL_CACHE:-0}
+DISABLE_BAZEL_CACHE=${DISABLE_BAZEL_CACHE:-0}
+KEYSIGNTYPE=${KEYSIGNTYPE:-DEV}
+BUILD_SFR_CHROOT=${BUILD_SFR_CHROOT:-0}
+SFR_CHROOT=${SFR_CHROOT:-}
+SWARCH=${SWARCH:-WR64}
+DEBUG_ROOTFS=${DEBUG_ROOTFS:-}
+BUILD_VERSION=${BUILD_VERSION:-}
+VERSION_ENABLE=${VERSION_ENABLE:-0}
+VERSION_HEADER_UPDATE=${VERSION_HEADER_UPDATE:-1}
+TOOLCHAIN_ARCH_PATH=${TOOLCHAIN_ARCH_PATH:-x86}
+WR_USE_CANDIDATE=${WR_USE_CANDIDATE:-0}
+MI_SUPPORT=no
+ENABLE_KDUMP=${ENABLE_KDUMP:-1}
+ENABLE_PROFILE=${ENABLE_PROFILE:-0}
+ENABLE_DEBUG_PROFILE=${ENABLE_DEBUG_PROFILE:-1}
+BUILD_ARM_VIRTUAL=${BUILD_ARM_VIRTUAL:-0}
+BUILD_WPK_SIM=${BUILD_WPK_SIM:-0}
+BUILD_COMPLETE=${BUILD_COMPLETE:-0}
+PUT_NGEN_CODE=${PUT_NGEN_CODE:-0}
+COVERAGE=${COVERAGE:-0}
+COV_BUILD=${COV_BUILD:-0}
+GEN_INTDIR=${GEN_INTDIR:-0}
+PREBUILT=${PREBUILT:-no}
+NO_PREBUILT=${NO_PREBUILT:-no}
+MAKE_BUILD=${MAKE_BUILD:-0}
+VARIANTS="dbg"
+BAZEL_LOGS="$WORKSPACE/bazel-logs"
+DISK_CACHE_PATH="$WORKSPACE/.disk_cache"
+CACHE_TYPE=""
+LOGS_ENABLE=""
+FXMGR_BUILD_TYPE_ENABLE=""
+verbose="basic"
+PLATFORM=""
+PLATFORM_STRING=""
+PREBUILT_PLATFORM=""
+RELEASE=""
+LINUX_VARIANT=""
+SANDBOX_WRITABLE_PATH="--sandbox_writable_path=${WORKSPACE} --experimental_ui_max_stdouterr_bytes=10485760"
+EVENT_CONDITION=" --execution_log_sort=false"
+PREBUILT_BB_STATUS_FILE="${WORKSPACE}/.prebuilt_bb_status"
+
+ARTIFACTORY_USER=${ARTIFACTORY_USER:-$(whoami)}
+ARTIFACTORY_TOKEN=${ARTIFACTORY_TOKEN:-}
+
+ISGIT=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+export ISGIT
+
+COV_PATH="/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0"
+COV_BUILD_BIN="${COV_PATH}/bin/cov-build"
+COV_XML="${COV_PATH}/config/coverity_config.xml"
+COV_INTDIR="${WORKSPACE}/image/intdir"
+COV_HELPER="${WORKSPACE}/fxos/tools/cov_helper.sh"
+
+#=============================================================================
+# Help
+#=============================================================================
+manual() {
+    cat <<'HELPEOF'
+Usage: tools/fxos-bld <platform>[,platform2,...] [options]
+
+Platforms:
+  fp3k | fp4200 | fp1k | csf1200 | csf6100 | ssp | smp | ssp_jail | armv | arsenal | nineelms
+
+Options:
+  --variant=<dbg|rel|dev>       Build variant (default: dbg), comma-separated for multiple
+  --debug_rootfs                Enable debug rootfs
+  --verbose=<basic|full>        Verbosity level (-v = basic, -vv = full)
+  --profile                     Enable Bazel profiling
+  --fxmgr_build_type=<type>     .debug or .release (default: .debug)
+  --write_cache                 Enable writing to Bazel remote cache
+  --build_version=<X.X.X.X>     Build version number
+  --cache_type=<disk|no|both>   Cache strategy (default: remote)
+  --disk_cache_path=<path>      Custom disk cache path
+  --save_logs                   Save build logs to files
+  --coverage                    Enable code coverage
+  --cov_build                   Enable Coverity build
+  --pre_commit                  Enable Pre-Commit Environment
+  --gen_intdir                  Generate Coverity intdir (requires --cov_build)
+  --put_ngen_code               Upload ngen prebuilt artifacts
+  --no_prebuilt                 Force skip prebuilt bitbake artifacts
+  --make_build                  Run Make Build
+  --clean                       Clean workspace
+  --help                        Shows manual
+
+Examples:
+  tools/fxos-bld fp3k
+  tools/fxos-bld fp3k --variant=rel --fxmgr_build_type=.release --build_version=82.19.0.270
+  tools/fxos-bld fp3k,fp4200 --variant=dbg,rel --save_logs
+  tools/fxos-bld fp3k --make_build
+HELPEOF
+}
+
+#=============================================================================
+# Clean
+#=============================================================================
+bazel_clean() {
+    export PATH=${WORKSPACE}:${PATH}
+    bazel run ${bzl_common_args:-} //fxos:clean 2>/dev/null || true
+    bazel clean --expunge 2>/dev/null || true
+    find "$WORKSPACE/" -name "obj-*" -type d -exec rm -rf {} + 2>/dev/null || true
+    rm -rf "$BAZEL_LOGS" "$WORKSPACE/fxmgr/sam/src/$FXMGR_BUILD_TYPE"
+}
+
+#=============================================================================
+# Validation & Setup
+#=============================================================================
+validate_artifactory_token() {
+    if [[ -z "$ARTIFACTORY_TOKEN" ]]; then
+        echo "================================================================================"
+        echo "  ERROR: ARTIFACTORY_TOKEN is not set"
+        echo ""
+        echo "  1. Generate token: https://confluence-eng-rtp2.cisco.com/conf/display/SBG/Generate+an+identity+token+in+artifactory"
+        echo "  2. Add to ~/.bashrc:"
+        echo "     export ARTIFACTORY_USER=<your_cec_id>"
+        echo "     export ARTIFACTORY_TOKEN=<your_identity_token>"
+        echo "  3. Run: source ~/.bashrc"
+        echo "================================================================================"
+        exit 1
+    fi
+}
+
+gen_netrc() {
+    echo "machine engci-maven.cisco.com" > "${WORKSPACE}/.netrc"
+    echo "login ${ARTIFACTORY_USER}" >> "${WORKSPACE}/.netrc"
+    echo "password ${ARTIFACTORY_TOKEN}" >> "${WORKSPACE}/.netrc"
+    chmod 600 "${WORKSPACE}/.netrc"
+    export NETRC="${WORKSPACE}/.netrc"
+}
+
+check_bazel_mod_graph() {
+    echo "Validating ARTIFACTORY_TOKEN with 'bazel mod graph'..."
+    if ! bazel mod graph > /dev/null 2>&1; then
+        echo "ARTIFACTORY_TOKEN expired or invalid. See BAZEL_DOCS/BAZEL.md"
+        exit 1
+    fi
+    echo "'bazel mod graph' succeeded."
+}
+
+bazel_setup() {
+    gen_netrc
+    check_bazel_mod_graph
+}
+
+swims_check() {
+    if [[ -z "${BUILD_SESSION_TOKEN:-}" ]]; then
+        echo "Inside swims check, removed swims ticket check"
+    else
+        echo "Inside swims check, removed swims token check as new tokens created for each build"
+    fi
+}
+
+#=============================================================================
+# Build Step Functions
+#=============================================================================
+global_declaration() {
+    cat > "${WORKSPACE}/global_variable_declaration.sh" <<-GDECL
+WORKSPACE="${WORKSPACE}"
+BUILD_TYPE="${BUILD_TYPE}"
+FXMGR_BUILD_TYPE="${FXMGR_BUILD_TYPE}"
+CONFIG="${CONFIG}"
+SWTARGET="${SWTARGET_NO_VARIANT}"
+CPU="${CPU}"
+WRITE_BAZEL_CACHE="${WRITE_BAZEL_CACHE}"
+DISABLE_BAZEL_CACHE="${DISABLE_BAZEL_CACHE}"
+KEYSIGNTYPE="${KEYSIGNTYPE}"
+BUILD_SFR_CHROOT="${BUILD_SFR_CHROOT}"
+SFR_CHROOT="${SFR_CHROOT}"
+SWARCH="${SWARCH}"
+DEBUG_ROOTFS="${DEBUG_ROOTFS}"
+BUILD_VERSION="${BUILD_VERSION}"
+VERSION_ENABLE="${VERSION_ENABLE}"
+TOOLCHAIN_ARCH_PATH="${TOOLCHAIN_ARCH_PATH}"
+WR_USE_CANDIDATE="${WR_USE_CANDIDATE}"
+SWIMS_TICKET_FILEPATH="${SWIMS_TICKET_FILEPATH:-}"
+MI_SUPPORT="${MI_SUPPORT}"
+ENABLE_KDUMP="${ENABLE_KDUMP}"
+CRASHKERNEL_PARAM="${CRASHKERNEL_PARAM}"
+BUILD_ARM_VIRTUAL="${BUILD_ARM_VIRTUAL}"
+ENABLE_PROFILE="${ENABLE_PROFILE}"
+BAZEL_OUT="${WORKSPACE}/bazel-out/${CPU}-dbg-${PLATFORM_STRING}/bin"
+BUILD_WPK_SIM="${BUILD_WPK_SIM}"
+ENABLE_DEBUG_PROFILE="${ENABLE_DEBUG_PROFILE}"
+LINUX_VARIANT="${LINUX_VARIANT}"
+VERSION_HEADER_UPDATE="${VERSION_HEADER_UPDATE}"
+PLATFORM_STRING="${PLATFORM_STRING}"
+RELEASE="${RELEASE}"
+GDECL
+    [[ -f "${WORKSPACE}/fxos/tools/toolroot-x86" ]] && \
+        echo "TOOLROOT_x86_64=\"$(cat "${WORKSPACE}/fxos/tools/toolroot-x86")\"" >> "${WORKSPACE}/global_variable_declaration.sh"
+    [[ -f "${WORKSPACE}/fxos/tools/toolroot-arm" ]] && \
+        echo "TOOLROOT_ARM64=\"$(cat "${WORKSPACE}/fxos/tools/toolroot-arm")\"" >> "${WORKSPACE}/global_variable_declaration.sh"
+    echo "WORK_DIR=${WORKSPACE}" >> "${WORKSPACE}/global_variable_declaration.sh"
+
+    cat > "${WORKSPACE}/fxmgr/sam/src/bazel_env_var.sh" <<-BENV
+WORKSPACE=${WORKSPACE}
+TYPE=${FXMGR_BUILD_TYPE}
+LIB_OUT_PUBLIC=${WORKSPACE}/fxmgr/sam/src/${FXMGR_BUILD_TYPE}/lib.out/public
+LIB_OUT_PPRIVATE=${WORKSPACE}/fxmgr/sam/src/${FXMGR_BUILD_TYPE}/lib.out/private
+BENV
+}
+
+prebuilt_bb() {
+    if [[ "$PREBUILT" == "yes" ]]; then
+        (cd "${WORKSPACE}" && ./fxos/tools/prebuilt_bb.sh "${PREBUILT_PLATFORM}" "${SWTARGET}" "${WORKSPACE}")
+    else
+        echo "1" > "${PREBUILT_BB_STATUS_FILE}"
+    fi
+}
+
+linux_bazel() {
+    prebuilt_bb
+    global_declaration
+
+    local build_needed
+    build_needed=$(cat "${PREBUILT_BB_STATUS_FILE}" 2>/dev/null || echo "1")
+
+    if [[ "$SWTARGET_NO_VARIANT" == "arm" ]]; then
+        LINUX_IMAGES_DIR="${WORKSPACE}/fxos/linux/wrlinux-arm/export/images/${SWTARGET}"
+    else
+        LINUX_IMAGES_DIR="${WORKSPACE}/fxos/linux/wrlinux/export/images/${SWTARGET}"
+    fi
+
+    if [[ "$build_needed" == "1" ]]; then
+        echo "[INFO] Running Normal BitBake Build"
+        time make -C "${WORKSPACE}/fxos/linux" PROJECT="${SWTARGET}"
+        time make -C "${WORKSPACE}/linux" TARGET="${SWTARGET}" LINUX_DEV_ROOT="${LINUX_IMAGES_DIR}/rootfs-dev.tar.gz"
+    else
+        echo "[INFO] Using Prebuilt BitBake Artifacts"
+        time make -C "${WORKSPACE}/linux" TARGET="${SWTARGET}" LINUX_DEV_ROOT="${LINUX_IMAGES_DIR}/rootfs-dev.tar.gz"
+    fi
+    (cd "${WORKSPACE}/linux" && ./fix_linker_scripts.sh)
+
+    if [[ ${BUILD_SFR_CHROOT} -eq 1 ]]; then
+        echo "SSP_JAIL Bitbake Running"
+        echo "BUILD_SSP_JAIL=\"1\"" >> "${WORKSPACE}/global_variable_declaration.sh"
+        time make -C "${WORKSPACE}/fxos/linux" PROJECT="${SFR_CHROOT}${SWTARGET}"
+        echo "BUILD_SSP_JAIL=\"0\"" >> "${WORKSPACE}/global_variable_declaration.sh"
+    fi
+}
+
+arm_virtual_linux() {
+    global_declaration
+    echo "ARM_VIRTUAL Bitbake Running"
+    time make -C "${WORKSPACE}/fxos/linux" PROJECT="${SWTARGET}" VIRTUAL=1
+}
+
+proto_rule()    { bzl_run //fxos/infrastructure/ccs/ccs_lib/messaging:proto_rule; }
+linux_rootfs()  { bzl_run //fxos:linux_rootfs; }
+
+maybe_coverity_post() {
+    if [[ "$COV_BUILD" == "1" ]]; then
+        if [[ "$GEN_INTDIR" == "1" ]]; then
+            WORKSPACE="${WORKSPACE}" PREBUILT_PLATFORM="${PREBUILT_PLATFORM}" \
+                ARTIFACTORY_USER="${ARTIFACTORY_USER}" ARTIFACTORY_TOKEN="${ARTIFACTORY_TOKEN}" \
+                "${COV_HELPER}" gen_intdir
+        else
+            WORKSPACE="${WORKSPACE}" PREBUILT_PLATFORM="${PREBUILT_PLATFORM}" \
+                ARTIFACTORY_USER="${ARTIFACTORY_USER}" ARTIFACTORY_TOKEN="${ARTIFACTORY_TOKEN}" \
+                "${COV_HELPER}" desktop_analysis
+        fi
+    fi
+}
+
+fxos_bazel() {
+    bzl_build //fxos:fxplatform_targets ${SANDBOX_WRITABLE_PATH} ${FXOS_TARGETS_PROFILE:-}
+    maybe_coverity_post
+    bzl_run //fxos:fxplatformScripts
+}
+
+smp_bazel() {
+    bzl_build //fxos:smp_targets ${SMP_TARGETS_PROFILE:-}
+    maybe_coverity_post
+    bzl_run //fxos:smp_scripts
+}
+
+ssp_bazel() {
+    proto_rule
+    bzl_build //fxos:ssp_targets ${SSP_TARGETS_PROFILE:-}
+    maybe_coverity_post
+    bzl_run //fxos:ssp_scripts
+}
+
+arm_virtual_targets() {
+    bzl_build //fxos:arm_virtual_targets
+    maybe_coverity_post
+    bzl_run //fxos:fxplatformScripts
+}
+
+java_build() {
+    if [[ "$PUT_NGEN_CODE" == "1" ]]; then
+        (cd "${WORKSPACE}" && ./fxos/tools/prebuilt_fxmgr.sh md5_upload "${PREBUILT_PLATFORM}")
+        bazel build --noremote_accept_cached ${bzl_bld_args} --java_runtime_version=remotejdk_11 //fxmgr/ngen:all ${JAVA_PROFILE:-}
+        bazel run --noremote_accept_cached --java_runtime_version=remotejdk_11 //fxmgr/ngen:generate
+        (cd "${WORKSPACE}" && ./fxos/tools/prebuilt_fxmgr.sh files_upload "${PREBUILT_PLATFORM}")
+    elif [[ "${PRE_COMMIT:-}" == "yes" ]]; then
+        if (cd "${WORKSPACE}" && ./fxos/tools/prebuilt_fxmgr.sh files_pull "${PREBUILT_PLATFORM}"); then
+            echo "Prebuilt ngen pulled. Skipping Java Ngen."
+        else
+            echo "Prebuilt pull failed. Running Java Ngen..."
+            bazel build --noremote_accept_cached ${bzl_bld_args} --java_runtime_version=remotejdk_11 //fxmgr/ngen:all ${JAVA_PROFILE:-}
+            bazel run --noremote_accept_cached --java_runtime_version=remotejdk_11 //fxmgr/ngen:generate
+        fi
+    else
+        bazel build --noremote_accept_cached ${bzl_bld_args} --java_runtime_version=remotejdk_11 //fxmgr/ngen:all ${JAVA_PROFILE:-}
+        bazel run --noremote_accept_cached --java_runtime_version=remotejdk_11 //fxmgr/ngen:generate
+    fi
+}
+
+prebuilds() {
+    global_declaration
+    bzl_run //fxmgr/sam/src/external/third-party:fxmgr_samSrcExternal_third-party
+    bzl_run //fxmgr/sam/src/external/cmpi:external_cmpi
+    bzl_run //fxmgr:tar_untar_script
+}
+
+install_fxmgr() {
+    global_declaration
+    bzl_run //fxmgr/sam/src/build/images-kp:install_kp_script
+    bzl_run //fxmgr:sam_install_script
+}
+
+sign_fxmgr()    { global_declaration; bzl_run //fxmgr/sam/src/build/images-kp:sign_fxmgr; }
+zip_mibs()      { bzl_run //fxmgr/sam/src:zip_mibs_script; }
+
+sign_tpk()          { global_declaration; bzl_run //fxos:tpk_platform; }
+sign_wa()           { global_declaration; bzl_run //fxos:wa_platform; }
+sign_wm()           { global_declaration; bzl_run //fxos:wm_platform; }
+sign_wpk()          { global_declaration; bzl_run //fxos:wpk_platform; }
+sign_arm()          { global_declaration; bzl_run //fxos:arm_platform; }
+sign_arsenal()      { global_declaration; bzl_run //fxos:arsenal_platform; }
+sign_nineelms()     { global_declaration; bzl_run //fxos:nineelms_platform; }
+sign_ssp_smp_armv() { global_declaration; bzl_run //fxos:ssp_smp_arm_virtual_signing; }
+
+make_build() {
+    make -C "${WORKSPACE}/image" all \
+        PLATFORM="${PLATFORM}" \
+        BUILD_FP3K="${BUILD_FP3K}" \
+        BUILD_FP1K="${BUILD_FP1K}" \
+        BUILD_FP4200="${BUILD_FP4200}" \
+        BUILD_CSF1200="${BUILD_CSF1200}" \
+        BUILD_ARM_VIRTUAL="${BUILD_ARM_VIRTUAL}" \
+        BUILD_CSF6100="${BUILD_CSF6100}" \
+        BUILD_SFR_CHROOT="${BUILD_SFR_CHROOT}" \
+        RELEASE="${RELEASE}" \
+        LINUX_VARIANT="${LINUX_VARIANT}" \
+        DEBUG_ROOTFS="${DEBUG_ROOTFS}" \
+        FXMGR_BUILD_TYPE="${FXMGR_BUILD_TYPE}" \
+        BUILD_VERSION="${BUILD_VERSION}"
+}
+
+#=============================================================================
+# Platform Build Pipelines
+#=============================================================================
+step() { echo ""; echo "------------------------------"; echo "$1"; echo "------------------------------"; }
+
+pipeline_init_sysroot() {
+    bazel_setup
+    swims_check
+    linux_bazel
+    java_build
+    prebuilds
+}
+
+pipeline_fxmgr() {
+    install_fxmgr
+    sign_fxmgr
+    zip_mibs
+}
+
+pipeline_tpk() {
+    step "Init Sysroot";       pipeline_init_sysroot
+    step "FXOS Build";         fxos_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "FXMGR Build";        pipeline_fxmgr
+    step "TPK Signing";        sign_tpk
+    BUILD_COMPLETE=1
+}
+
+pipeline_wa() {
+    step "Init Sysroot";       pipeline_init_sysroot
+    step "FXOS Build";         fxos_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "FXMGR Build";        pipeline_fxmgr
+    step "WA Signing";         sign_wa
+    BUILD_COMPLETE=1
+}
+
+pipeline_wm() {
+    step "Init Sysroot";       pipeline_init_sysroot
+    step "FXOS Build";         fxos_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "FXMGR Build";        pipeline_fxmgr
+    step "WM Signing";         sign_wm
+    BUILD_COMPLETE=1
+}
+
+pipeline_wpk() {
+    step "Init Sysroot";       pipeline_init_sysroot
+    step "FXOS Build";         fxos_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "FXMGR Build";        pipeline_fxmgr
+    step "WPK Signing";        sign_wpk
+    BUILD_COMPLETE=1
+}
+
+pipeline_arm() {
+    step "Init Sysroot";       pipeline_init_sysroot
+    step "FXOS Build";         fxos_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "FXMGR Build";        pipeline_fxmgr
+    step "ARM Signing";        sign_arm
+    BUILD_COMPLETE=1
+}
+
+pipeline_arsenal() {
+    step "Init Sysroot";       pipeline_init_sysroot
+    step "FXOS Build";         fxos_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "FXMGR Build";        pipeline_fxmgr
+    step "Arsenal Signing";    sign_arsenal
+    BUILD_COMPLETE=1
+}
+
+pipeline_nineelms() {
+    step "Init Sysroot";       pipeline_init_sysroot
+    step "FXOS Build";         fxos_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "FXMGR Build";        pipeline_fxmgr
+    step "Nineelms Signing";   sign_nineelms
+    BUILD_COMPLETE=1
+}
+
+pipeline_ssp() {
+    step "Bazel Setup";        bazel_setup
+    step "Linux Build";        swims_check; linux_bazel
+    step "SSP Build";          ssp_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "SSP Signing";        sign_ssp_smp_armv
+    BUILD_COMPLETE=1
+}
+
+pipeline_smp() {
+    step "Bazel Setup";        bazel_setup
+    step "Linux Build";        swims_check; linux_bazel
+    step "SMP Build";          smp_bazel
+    step "Linux RootFS";       linux_rootfs
+    step "SMP Signing";        sign_ssp_smp_armv
+    BUILD_COMPLETE=1
+}
+
+pipeline_arm_virtual() {
+    step "Bazel Setup";        bazel_setup
+    step "Linux Build";        swims_check; linux_bazel
+    step "ARM Virtual Build";  arm_virtual_targets
+    step "Linux RootFS";       linux_rootfs
+    step "ARM Virtual Signing"; sign_ssp_smp_armv
+    BUILD_COMPLETE=1
+}
+
+#=============================================================================
+# Argument Parsing
+#=============================================================================
+if [[ -z "${1:-}" ]]; then
+    echo "Usage: $0 <platforms> [options]"
+    echo "Run: tools/fxos-bld --help"
+    exit 1
+fi
+
+case "$1" in
+    --help) manual; exit 0 ;;
+    --clean) bazel_clean; exit 0 ;;
+esac
+
+platforms="$1"; shift
+
+while [[ "$#" -gt 0 ]]; do
+    case $1 in
+        --variant=*)        VARIANTS="${1#--variant=}"; VARIANTS="${VARIANTS//,/ }" ;;
+        --debug_rootfs)     DEBUG_ROOTFS="enable" ;;
+        --profile)          ENABLE_PROFILE="1" ;;
+        --save_logs)        LOGS_ENABLE="1" ;;
+        --pre_commit)       PRE_COMMIT="yes" ;;
+        --write_cache)      WRITE_BAZEL_CACHE="1" ;;
+        --coverage)         COVERAGE="1" ;;
+        --cov_build)        COV_BUILD="1" ;;
+        --gen_intdir)       GEN_INTDIR="1" ;;
+        --put_ngen_code)    PUT_NGEN_CODE="1" ;;
+        --no_prebuilt)      PREBUILT="no" ;;
+        --make_build)       MAKE_BUILD="1" ;;
+        --clean)            bazel_clean; exit 0 ;;
+        --help)             manual; exit 0 ;;
+        --cache_type=*)
+            CACHE_TYPE="${1#--cache_type=}"
+            [[ "$CACHE_TYPE" =~ ^(disk|both|no)$ ]] || { echo "Invalid cache_type: $CACHE_TYPE"; exit 1; } ;;
+        --disk_cache_path=*)
+            DISK_CACHE_PATH="$WORKSPACE/${1#--disk_cache_path=}" ;;
+        --verbose=*)
+            verbose="${1#--verbose=}"
+            [[ "$verbose" =~ ^(basic|full)$ ]] || { echo "Invalid verbose: $verbose"; exit 1; } ;;
+        -v)                 verbose="basic" ;;
+        -vv)                verbose="full" ;;
+        --fxmgr_build_type=*)
+            FXMGR_BUILD_TYPE="${1#--fxmgr_build_type=}"; FXMGR_BUILD_TYPE_ENABLE="1" ;;
+        --build_version=*)
+            BUILD_VERSION="${1#--build_version=}"
+            [[ "$BUILD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid build version: $BUILD_VERSION"; exit 1; } ;;
+        *)
+            echo "Unknown argument: $1"; echo "Run: tools/fxos-bld --help"; exit 1 ;;
+    esac
+    shift
+done
+
+[[ "$PUT_NGEN_CODE" == "1" ]] && VERSION_HEADER_UPDATE=0
+
+# Evaluate PREBUILT after argument parsing so --pre_commit and --no_prebuilt are available
+if [[ "${PRE_COMMIT:-}" == "yes" ]] && [[ "$(whoami)" != "fpbesprd" ]]; then
+    PREBUILT="yes"
+fi
+[[ "$NO_PREBUILT" == "yes" ]] && PREBUILT="no"
+
+#=============================================================================
+# Platform Configuration
+#=============================================================================
+set_platform() {
+    local p=$1
+    BUILD_FP3K=0; BUILD_FP4200=0; BUILD_FP1K=0; BUILD_CSF6100=0; BUILD_CSF1200=0
+    BUILD_CSF200=0; BUILD_CSF200R=0; BUILD_ARM_VIRTUAL=0
+
+    # Case-insensitive: normalize to lowercase
+    p=$(echo "$p" | tr '[:upper:]' '[:lower:]')
+
+    # Strip "build_" prefix if present
+    p=${p#build_}
+
+    # Normalize aliases to canonical platform names
+    case $p in
+        tpk|fp3100)                     p=fp3k ;;
+        fp4k|wa)                        p=fp4200 ;;
+        fp2100|wm)                      p=fp1k ;;
+        wpk)                            p=csf6100 ;;
+        arm)                            p=csf1200 ;;
+        csf200)                         p=arsenal ;;
+        csf200r|csf200R)                p=nineelms ;;
+        arm_virtual)                    p=armv ;;
+    esac
+
+    case $p in
+        fp3k)       PLATFORM=fxplatform; BUILD_FP3K=1;        PLATFORM_STRING=fp3100;  PREBUILT_PLATFORM=FP3K ;;
+        fp4200)     PLATFORM=fxplatform; BUILD_FP4200=1;       PLATFORM_STRING=fp4200;  PREBUILT_PLATFORM=FP4K ;;
+        fp1k)       PLATFORM=fxplatform; BUILD_FP1K=1;         PLATFORM_STRING=fp2100;  PREBUILT_PLATFORM=FP1K ;;
+        csf6100)    PLATFORM=fxplatform; BUILD_CSF6100=1;      PLATFORM_STRING=csf6100; PREBUILT_PLATFORM=WPK ;;
+        csf1200)    PLATFORM=fxplatform; BUILD_CSF1200=1;      PLATFORM_STRING=csf1200; PREBUILT_PLATFORM=ARM ;;
+        arsenal)    PLATFORM=fxplatform; BUILD_CSF200=1;       PLATFORM_STRING=csf200;  PREBUILT_PLATFORM=ARSENAL ;;
+        nineelms)   PLATFORM=fxplatform; BUILD_CSF200R=1;      PLATFORM_STRING=csf200R; PREBUILT_PLATFORM=NINEELMS ;;
+        armv)       PLATFORM=fxplatform; BUILD_ARM_VIRTUAL=1;  PLATFORM_STRING=csf1200; PREBUILT_PLATFORM=ARMV ;;
+        ssp)        PLATFORM=ssp;        PLATFORM_STRING=ssp;  PREBUILT_PLATFORM=ssp ;;
+        ssp_jail)   PLATFORM=ssp;        BUILD_SFR_CHROOT=1;   PLATFORM_STRING=ssp;    PREBUILT_PLATFORM=ssp ;;
+        smp)        PLATFORM=smp;        PLATFORM_STRING=smp;  PREBUILT_PLATFORM=smp ;;
+        *)          echo "Unsupported platform: $p"; echo "Run: tools/fxos-bld --help"; exit 1 ;;
+    esac
+
+    # Export normalized platform name for use in build_fxos dispatch/config
+    NORMALIZED_PLATFORM="$p"
+}
+
+#=============================================================================
+# Main Build Function
+#=============================================================================
+build_fxos() {
+    local build_type=$1 variant=$2
+    set_platform "$build_type"
+
+    # Variant
+    case $variant in
+        rel) RELEASE="1"; LINUX_VARIANT=""; BUILD_TYPE="release" ;;
+        dev) RELEASE="";  LINUX_VARIANT="dev"; BUILD_TYPE="dev" ;;
+        dbg) RELEASE="";  LINUX_VARIANT=""; BUILD_TYPE="dbg" ;;
+        *)   echo "Invalid variant: $variant"; exit 1 ;;
+    esac
+
+    mkdir -p "${WORKSPACE}/_bazel" 2>/dev/null || true
+    export XDG_CACHE_HOME="${WORKSPACE}/_bazel"
+
+    # FXMGR_BUILD_TYPE auto-detection
+    if [[ "$FXMGR_BUILD_TYPE_ENABLE" != "1" ]]; then
+        [[ "$RELEASE" == "1" ]] && FXMGR_BUILD_TYPE=".release" || FXMGR_BUILD_TYPE=".debug"
+        [[ $BUILD_CSF1200 -eq 1 || $BUILD_ARM_VIRTUAL -eq 1 || $BUILD_CSF200 -eq 1 || $BUILD_CSF200R -eq 1 ]] && FXMGR_BUILD_TYPE=".debug-arm"
+    fi
+
+    # CPU/SWTARGET overrides for ARM platforms
+    if [[ $BUILD_CSF1200 -eq 1 ]]; then
+        CPU=aarch64; SWTARGET=arm; SWARCH=WRARM64; TOOLCHAIN_ARCH_PATH=arm
+    elif [[ $BUILD_CSF200 -eq 1 ]]; then
+        CPU="arsenal_${BUILD_TYPE}"; SWTARGET=arm; SWARCH=WRARM64; TOOLCHAIN_ARCH_PATH=arm; ENABLE_KDUMP=0
+    elif [[ $BUILD_CSF200R -eq 1 ]]; then
+        CPU="nineelms_${BUILD_TYPE}"; SWTARGET=arm; SWARCH=WRARM64; TOOLCHAIN_ARCH_PATH=arm; ENABLE_KDUMP=0
+    elif [[ $BUILD_ARM_VIRTUAL -eq 1 ]]; then
+        CPU="arm_virtual_${BUILD_TYPE}"; SWTARGET=arm; SWARCH=WRARM64; TOOLCHAIN_ARCH_PATH=arm; ENABLE_KDUMP=0
+    fi
+
+    SWTARGET_NO_VARIANT="${SWTARGET}"
+
+    # Platform-specific overrides
+    case "$PLATFORM" in
+        smp) SWTARGET="${PLATFORM}"; SWTARGET_NO_VARIANT="${PLATFORM}"; ENABLE_KDUMP=0 ;;
+        ssp) SWTARGET="${PLATFORM}"; SWTARGET_NO_VARIANT="${PLATFORM}"; MI_SUPPORT=yes
+             [[ $BUILD_SFR_CHROOT -eq 1 ]] && SFR_CHROOT="sfr_" ;;
+    esac
+
+    [[ $BUILD_FP3K -eq 1 || $BUILD_FP4200 -eq 1 || $BUILD_CSF6100 -eq 1 ]] && MI_SUPPORT=yes
+
+    # Crashkernel
+    if [[ "$ENABLE_KDUMP" -eq 1 ]]; then
+        if [[ $BUILD_CSF6100 -eq 1 || "$PLATFORM" == "ssp" ]]; then
+            CRASHKERNEL_SIZE=512
+        else
+            CRASHKERNEL_SIZE=${CRASHKERNEL_SIZE:-256}
+        fi
+        if [[ "$PLATFORM" == "ssp" ]]; then
+            CRASHKERNEL_PARAM="crashkernel=0M,low crashkernel=${CRASHKERNEL_SIZE}M softlockup_panic=1 oops=panic"
+        else
+            CRASHKERNEL_PARAM="crashkernel=${CRASHKERNEL_SIZE}M softlockup_panic=1 oops=panic crash_kexec_post_notifiers"
+        fi
+    else
+        CRASHKERNEL_PARAM=""
+    fi
+
+    # LINUX_VARIANT normalization
+    [[ "$LINUX_VARIANT" == "dev" ]] && LINUX_VARIANT="-dev"
+    [[ "$LINUX_VARIANT" != "-dev" ]] && LINUX_VARIANT=""
+
+    # CONFIG
+    case $PLATFORM in
+        fxplatform)
+            case $NORMALIZED_PLATFORM in
+                fp3k)           CONFIG="tpk_$BUILD_TYPE" ;;
+                fp4200)         CONFIG="wa_$BUILD_TYPE" ;;
+                fp1k)           CONFIG="wm_$BUILD_TYPE" ;;
+                csf6100)        CONFIG="wpk_$BUILD_TYPE" ;;
+                csf1200)        CONFIG="arm_$BUILD_TYPE" ;;
+                armv)           CONFIG="arm_virtual_$BUILD_TYPE" ;;
+                arsenal)        CONFIG="arsenal_$BUILD_TYPE" ;;
+                nineelms)       CONFIG="nineelms_$BUILD_TYPE" ;;
+            esac ;;
+        smp) CONFIG="smp_$BUILD_TYPE" ;;
+        ssp) CONFIG="ssp_$BUILD_TYPE" ;;
+    esac
+
+    # Build version
+    if [[ "$BUILD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        VERSION_ENABLE=1
+    elif [[ -f "${WORKSPACE}/image/latest_build_info.txt" ]]; then
+        BUILD_VERSION=$(grep LATEST_BUILD_VERSION "${WORKSPACE}/image/latest_build_info.txt" | awk -F'=' '{ printf "%s%s", $2, "l" }')
+    else
+        echo "Error: latest_build_info.txt not found and no --build_version given"
+        exit 1
+    fi
+
+    # Verbosity
+    case "${verbose}" in
+        basic) verbose_flags="--subcommands" ;;
+        full)  verbose_flags="--subcommands --sandbox_debug --verbose_failures" ;;
+        *)     verbose_flags="" ;;
+    esac
+
+    # Cache version
+    local VERSION=""
+    [[ -f "${WORKSPACE}/image/bazel_cache_version.txt" ]] && \
+        VERSION=$(grep BAZEL_CACHE_VERSION "${WORKSPACE}/image/bazel_cache_version.txt" | cut -d '=' -f2)
+
+    # Cache repository
+    local CACHE_REPO cache_opts=""
+    if [[ "$WRITE_BAZEL_CACHE" == "0" ]]; then
+        cache_opts="--remote_upload_local_results=false"
+        CACHE_REPO="engci-maven.cisco.com/artifactory/bazel-cache-fxos-generic"
+    else
+        CACHE_REPO="engci-maven-master.cisco.com/artifactory/bazel-cache-fxos-generic-local"
+    fi
+
+    REMOTE_CACHE_SERVER="https://${ARTIFACTORY_USER}:${ARTIFACTORY_TOKEN}@${CACHE_REPO}/fxplatform/uxbridge/${VERSION}/${PREBUILT_PLATFORM}/remote_cache/"
+
+    # Cache type
+    local cache_type_arg=""
+    case "${CACHE_TYPE}" in
+        disk)   mkdir -p "$DISK_CACHE_PATH" 2>/dev/null || true; cache_type_arg="--disk_cache=$DISK_CACHE_PATH" ;;
+        no)     cache_type_arg="" ;;
+        both)   mkdir -p "$DISK_CACHE_PATH" 2>/dev/null || true; cache_type_arg="--disk_cache=$DISK_CACHE_PATH --remote_cache=$REMOTE_CACHE_SERVER" ;;
+        *)      cache_type_arg="--remote_cache=$REMOTE_CACHE_SERVER" ;;
+    esac
+
+    [[ "$DISABLE_BAZEL_CACHE" == "0" ]] && bzl_bld_args="${cache_opts} ${cache_type_arg}" || bzl_bld_args=""
+    [[ "$COVERAGE" == "1" ]] && bzl_bld_args+=" --copt --coverage --linkopt --coverage"
+    bzl_bld_args+=" ${verbose_flags} ${EVENT_CONDITION}"
+
+    local bazel_config="--config=${CONFIG}"
+    local keysign_type="--//:keysign_type=${KEYSIGNTYPE}"
+    bzl_common_args="${bazel_config} ${keysign_type} ${bzl_bld_args}"
+
+    # Profile paths
+    BAZEL_PROFILE_PATH="${WORKSPACE}/bazel-profilelogs"
+    mkdir -p "$BAZEL_PROFILE_PATH" 2>/dev/null || true
+
+    if [[ "$ENABLE_PROFILE" == "1" || "$ENABLE_DEBUG_PROFILE" == "1" ]]; then
+        local PROFILE_GZ="--profile=${BAZEL_PROFILE_PATH}"
+        if [[ "$ENABLE_PROFILE" == "1" ]]; then
+            local BET="--build_event_text_file=${BAZEL_PROFILE_PATH}"
+            local EL="--execution_log_binary_file=${BAZEL_PROFILE_PATH}"
+            SMP_TARGETS_PROFILE="${BET}/smp_targets.txt ${EL}/smp_targets.log ${PROFILE_GZ}/smp_targets.gz"
+            SSP_TARGETS_PROFILE="${BET}/ssp_targets.txt ${EL}/ssp_targets.log ${PROFILE_GZ}/ssp_targets.gz"
+            JAVA_PROFILE="${BET}/java_targes.txt ${EL}/java_targets.log ${PROFILE_GZ}/java_targets.gz"
+            FXOS_TARGETS_PROFILE="${BET}/fxos_targets.txt ${EL}/fxos_targets.log ${PROFILE_GZ}/fxos_targets.gz"
+        else
+            SMP_TARGETS_PROFILE="${PROFILE_GZ}/smp_targets.gz"
+            SSP_TARGETS_PROFILE="${PROFILE_GZ}/ssp_targets.gz"
+            JAVA_PROFILE="${PROFILE_GZ}/java_targets.gz"
+            FXOS_TARGETS_PROFILE="${PROFILE_GZ}/fxos_targets.gz"
+        fi
+    fi
+
+    export PATH="${WORKSPACE}:${PATH}:${WORKSPACE}/fxos/tools/bazel"
+    export MI_SUPPORT
+    export BUILD_TYPE
+    export FXMGR_BUILD_TYPE
+    export BUILD_VERSION
+    export ENABLE_KDUMP
+    export BUILD_ARM_VIRTUAL
+    export ENABLE_PROFILE
+    export ENABLE_DEBUG_PROFILE
+    export SWTARGET="${SWTARGET}${LINUX_VARIANT}"
+
+    # Build session token - respect pre-existing env var (matches Makefile.bazel ?= behavior)
+    # Jenkins precommit sets BUILD_SESSION_TOKEN to the token file path before invoking the build
+    if [[ -z "${BUILD_SESSION_TOKEN:-}" ]]; then
+        BUILD_SESSION_TOKEN=$("${WORKSPACE}/fxos/tools/get_build_session_token.sh" "${KEYSIGNTYPE}" 2>/dev/null || echo "")
+    fi
+    if [[ -n "$BUILD_SESSION_TOKEN" ]]; then
+        export SWIMS_TOKEN_ENV_VAR="env SWIMS_OVERRIDE_TICKET_CLI_PARAM_WITH_ENV=True SWIMS_TREAT_TICKET_AS_TOKEN=True SWIMS_SESSION_TOKEN=${BUILD_SESSION_TOKEN}"
+    fi
+
+    # Bazel commands (Coverity-aware)
+    if [[ "$COV_BUILD" == "1" && "$GEN_INTDIR" == "1" ]]; then
+        bzl_common_args+=" --output_groups=default"
+        mkdir -p "$COV_INTDIR"
+        bzl_build() { date; time ${COV_BUILD_BIN} -c ${COV_XML} --dir ${COV_INTDIR} --bazel --bazel-extra-compile-mnemonic CxxCompile bazel build ${bzl_common_args} "$@"; }
+    else
+        bzl_build() { date; time bazel build ${bzl_common_args} "$@"; }
+    fi
+    bzl_run() { date; time bazel run ${bzl_common_args} "$@"; }
+
+    echo "BAZEL_CACHE_ARGS: ${bzl_bld_args}"
+    echo "WORKSPACE: ${WORKSPACE}"
+
+    validate_artifactory_token
+
+    # Log setup
+    if [[ "$LOGS_ENABLE" == "1" ]]; then
+        mkdir -p "$BAZEL_LOGS"
+        local next_log
+        next_log=$(ls "$BAZEL_LOGS/$build_type.$variant.bazel.logs."* 2>/dev/null | \
+            sed -e 's/.*\.logs\.//' | sort -n | tail -n 1)
+        next_log=${next_log:-0}; next_log=$((next_log + 1))
+        COLLECT_BAZEL_LOGS=">> $BAZEL_LOGS/$build_type.$variant.bazel.logs.$next_log 2>&1"
+        LOGS="$BAZEL_LOGS/$build_type.$variant.bazel.logs.$next_log"
+    else
+        COLLECT_BAZEL_LOGS=""
+        LOGS=""
+    fi
+
+    # Dispatch to platform pipeline
+    echo ""
+    echo "=== Building $NORMALIZED_PLATFORM ($variant) ==="
+    if [[ "$MAKE_BUILD" == "1" ]]; then
+        echo "Running Make build (skipping Bazel)"
+        time make_build
+        BUILD_COMPLETE=1
+    else
+        case $NORMALIZED_PLATFORM in
+            fp3k)         time pipeline_tpk ;;
+            fp4200)       time pipeline_wa ;;
+            fp1k)         time pipeline_wm ;;
+            csf6100)      time pipeline_wpk ;;
+            csf1200)      time pipeline_arm ;;
+            arsenal)      time pipeline_arsenal ;;
+            nineelms)     time pipeline_nineelms ;;
+            armv)         time pipeline_arm_virtual ;;
+            ssp|ssp_jail) time pipeline_ssp ;;
+            smp)          time pipeline_smp ;;
+        esac
+    fi
+
+    # Result
+    echo ""
+    echo "==================================================================="
+    if [[ "$LOGS_ENABLE" == "1" && -n "$LOGS" ]]; then
+        if [[ $BUILD_COMPLETE -eq 1 ]]; then
+            tail -n 1 "$LOGS"; echo "BUILD SUCCESS"
+        else
+            tail -n 10 "$LOGS"; echo "BUILD FAILED"
+        fi
+    else
+        [[ $BUILD_COMPLETE -eq 1 ]] && echo "BUILD SUCCESS" || echo "BUILD FAILED"
+    fi
+    echo "==================================================================="
+}
+
+#=============================================================================
+# Main
+#=============================================================================
+IFS=',' read -ra BUILD_ARRAY <<< "$platforms"
+for build in "${BUILD_ARRAY[@]}"; do
+    for variant in $VARIANTS; do
+        build_fxos "$build" "$variant"
+    done
+done

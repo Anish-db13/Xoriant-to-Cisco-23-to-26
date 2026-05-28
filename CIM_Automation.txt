@@ -1,0 +1,78 @@
+
+https://engci-maven.cisco.com/artifactory/ssp-group/fxplatform/tpkos/debug/
+Mainline Images - TPK 
+
+STEP - 1
+
+1st Input -> 82.19.0.132i -> Version of FXOS wanted to Test - With will be 2nd input
+
+https://engci-maven.cisco.com/artifactory/ssp-group/fxplatform/tpkos/debug/82.19.0/82.19.0.132i/fxos-k8-fp3k-lfbff.82.19.0.132i.SSA
+Path of the image and the image type- It will be help for u that this not the only format
+
+Link for IMS Packages - 
+https://firepower-engfs.esl.cisco.com/netboot/ims/Development/
+
+with what to repackage IMS Bundle version this is according to IMS
+2nd Input -> 10.5.0.0-1252
+
+So the image what shd be selected is - 
+https://firepower-engfs.esl.cisco.com/netboot/ims/Development/10.5.0.0-1252/installers/Cisco_FTD_SSP_FP3K_Upgrade-10.5.0.0-1252.sh.DEV.tar
+
+
+ssh andhondi@b18-vms-vm1044
+
+STEP - 2
+
+wget - <FXOS IMAGE>
+wget - <Bundle>
+
+ls tools/repackage.py
+
+The script is "repackage.py"
+
+STEP - 3
+
+TPK --
+./repackage.py -r ../Cisco_FTD_SSP_FP3K_Upgrade-10.5.0.0-1252.sh.DEV.tar -x ../fxos-k8-fp3k-lfbff.82.19.0.132i.SSA -a tpkftd -v 10.5.0.0-1252
+
+Bundled Image is -> tools/Cisco_FTD_SSP_FP3K_Upgrade-10.5.0.0-1252.sh.DEV.tar
+
+The Bundled Image we got for loading into CIM Pipeline - DST 
+
+STEP - 4
+
+Steps:
+Platform Precommit Test:
+
+In yodo if not having named storage
+mkdir /storage/andhondi/ -> if you dont have this dir in your yoda then run ssh yoda and do this command.
+
+after creating come out this is one time thing. Pruning is optional
+
+Then come out of yoda. "exit" - Then copy the bundle image to yoda storage
+
+scp <BUNDLE IMAGE which will be in tools/<image>> yoda:/storage/andhondi/
+Local Password it will ask. -> <cisco password>
+
+ssh yoda.cisco.com -> from local VM 
+pass:<ur_cisco_pwd> -> CIsco Passwaord 
+
+STEP - 5
+
+cd /auto/rtp-asa/bin -> go to this dir in your yoda
+
+Input 3 -> Notes in Pipeline to track the pipeline 
+
+Input 4 -> DDTS - CDETS -> <>
+
+./pc_submit.py -testbed TPA -bundle /storage/andhondi/Cisco_FTD_SSP_FP3K_Upgrade-10.5.0.0-1252.sh.DEV.tar -fmc /mnt/netboot/ims/Development/10.5.0.0-1252/virtual-appliance/VMWARE -notes 'TPK - Prebuilt Fxmgr' -cdets CSCws32474
+
+Once this is run . 
+
+STEP - 6
+
+One Pipeline is triggered. -> https://cicd.cisco.com/cim#/project/view/609178663bdee70c586d3bdd/0 -> TPA Pipline Link 
+
+In this one pipeline ID is allotted to your request. for 3088 -> https://cicd.cisco.com/cim#pipeline/view/6977f79a11e38cc69e485e52
+
+If any failure Tell the stage of failure and the test passes.

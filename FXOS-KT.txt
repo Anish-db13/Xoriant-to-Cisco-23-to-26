@@ -1,0 +1,298 @@
+
+Session - 1
+
+FXOS
+
+It is all how you set BUILD_VERSION
+
+Production - 
+
+	- "i" Image - 82.19.0.287i - make BUILD_CSF200=1 BAZEL=1 all LINUX_VARIANT= RELEASE=0 PLATFORM=fxplatform BUILD_VERSION=82.19.0.287i 
+	- "d" Image - 82.19.0.287d - make BUILD_CSF200=1 BAZEL=1 all LINUX_VARIANT=dev RELEASE=0 PLATFORM=fxplatform BUILD_VERSION=82.19.0.287d 
+	- "" Image  - 82.19.0.287  - make BUILD_CSF200=1 BAZEL=1 all LINUX_VARIANT= RELEASE=1 PLATFORM=fxplatform BUILD_VERSION=82.19.0.287 
+
+Local Image - 
+
+	- "l" Image - 82.19.0.287l - make BUILD_CSF200=1 BAZEL=1 all PLATFORM=fxplatform
+
+FXOS - Firepower Xtensible Operating System
+
+Platforms - 10 Platforms - 5 Nodes [VMs]
+
+	- FP3K - tpk
+	- FP4K - wa
+	- WPK - wpk
+	- FP1K - wm
+	- SSP [ Short Platform ]
+	- SMP [ Shortest Poll ]
+	- ARM - arm
+	- ARSENAL - arsenal
+	- NINEELMS - nineelms
+	- ARMV - armv
+	
+Build Types -
+
+	- Debug - [ Precommit - 10 Platforms ]
+	- Release - [ Releases ]
+	- Debug_Dev - [ Used by developers activity ]
+	
+Total Builds - Production Builds = 10 Platforms * 3 Builds Types = 30 Builds - 30 Images will Be generated.
+
+30 Images will be bundled with IMs Images -> Regression Test -> Every Nighlty Build Activity. 
+
+--config=tpk_dbg
+
+Command - 
+
+	Make way Build - make all PLATFORM=fxplatform BUILD_FP3K=1 -> FP3K Build TPk 
+	Bazel way Build - make all PLATFORM=fxplatform BUILD_FP3K=1 BAZEL=1 -> FP3K Build TPk  default-dbg, rel, debug_dev
+	
+Top Level Calling for Bazel - 
+
+	image/Makefile.bazel - Centralized and Main Makefile which does the 30 Builds with respective parameters for Bazel
+	
+	To understand flow how the sysroot initialization kernel bitbake layer pulling, targets, installation, signing part and generation of image -> For One platforms.
+	
+	sysroot initialization kernel bitbake layer pulling - make - native make
+	
+	sysroot initialization kernel bitbake layer pulling - bazel
+	
+Let us example of tpk_dbg - FP3K. -> Flow of the Build
+
+	Command  - make all PLATFORM=fxplatform BUILD_FP3K=1 BAZEL=1
+
+	MI_SUPPORT=yes
+	PLATFORM_STRING=fp3100
+	PREBUILT_PLATFORM=FP3K
+	
+	all: tpk
+
+	tpk: init_sysroot fxos_bazel linux_rootfs build_fxmgr fp3k_sign_fxos
+	
+	init_sysroot
+	
+		- bazel_setup
+		- swims_check
+		
+		- linux_bazel -> built ws - if this not built then we cannot do any compilation.  Code churn that is reason make again
+		
+				Sysroot Pulling(deps, hdrs,via yocto build system ) - native make build
+				Initatilizes sysroot for the platform - compiler, compiler path - x86_64 - tpk,wa,wm,wpk,ssp,smp - aarch64 - arm,arsenal,nineelms,armv 
+				
+				Team - bitbake Team. We need not focus as this make system.
+				
+				30 mins of build for one platform. 
+				
+				We can prebuilt_bb - 2mins
+				
+				fxos/linux/** any changes we have to do compile generate artifacts push 
+				
+				build sysroot and get the artifacts - upload the artifacts location - pull these artifacts regular.
+				pulling 2 mins.
+				
+		
+		- java - Ngen code generation
+		
+			- fxos
+			- common
+			- platform
+			
+			- fxmgr  - java ngen - 3000 - 3500 Compilation out of 4800 - Cache percentage. 
+				fxmgr 
+					- makefiles are generated 
+					- src files are generated
+					- src file platform according to platform 
+						hello.c 
+							hi tpk
+							hi arm
+							
+					tpk java ngen - hello.cc -> Hi nithish
+					another WS - hello.cc -> hi Nithish
+							
+				18% Cache - 26mins Compilation
+				
+			prebuilt_fxmgr.sh 
+			
+				ngen -> it generetes files -> file push the cache bazel remote cache
+				With generated one. preserve generated -> tar them and sent the server to store.
+				
+				fxmgr/*.xml - no changes
+				
+				artifacts are reused the cache is also used 
+			
+				artifacts is reused.
+			
+				94% Cache - 3-4 mins Compilation 
+			
+				
+		- prebuilds 
+		
+			untar and installation hdrs
+	
+	
+	fxos_bazel
+	
+		bazel build all the targets
+			bazel-out bazel-bin
+			
+				check  make vs bazel target
+					
+					nm | wc -l 
+					
+						make -C platform/ppr_read hello.c -> .o .d .d has hdr list
+						bazel build platform/ppr_read -> Build file - add .d has hdr list
+					
+						compiler line 
+						
+						
+					ldd
+					
+						compare good
+					
+					size will come same if above is good.
+										
+			
+		Copy these to specific make expects Image sigining
+			
+			bazel run command which will call script.
+			
+	
+	linux_rootfs
+	
+		bazel run linux rootfs
+		
+	build_fxmgr
+	
+		installation signing of fxmgr
+	
+	fp3k_sign_fxos
+	
+		.SSA -> build Image -> IMS Bundle
+		.tar
+		
+		
+Session - 2
+
+	https://github.com/cisco-sbg-emu/netsec-fxos/tree/uxbridge/FXOS_2_19_MAIN
+	
+	https://github.com/cisco-sbg-emu/netsec-fxos/tree/uxbridge/FXOS_2_19_MAIN/BAZEL_DOCS
+		
+		BAZEL-FAQS.md
+		BAZEL.md
+		BUILD.md
+		FXOS-HandBook.md
+		
+	Timings of Bazel in Mainline - 
+	
+		Fastest Build - 27 mins - 10 Platforms
+		Average Builds  - Goal is to bring to 40 mins. right now is around 70 - 90 mins
+			
+			Improve the bazel cache percentage for all and make it consistent to make avg 40mins.
+		
+		Slowest Build - 5hr - 6hrs.
+		
+		Remove the Outliers from the Average, Do median instead of mean.
+		
+	
+	What is done - 
+	
+		Major EPIC - Bazel By default - Stop Calling Make for Top - Level. Use fxos-bld and bazel-cmd wrappers
+		
+			https://jira-eng-rtp3.cisco.com/jira/browse/BAZEL-584
+		
+			- Updated the scripts latest. fxos-bld bazel-cmd
+			- Updated the BAZEL_DOCS usage and readme files
+			- Code is done and tested.
+			
+			What is pending - 
+			
+			- We have to make the precommits and produections to use this to generate the final production image and the precommits to use the fxos-bld
+				Jenkins files we are using the make BAZEL=1 command. We have to replace that with fxos-bld.
+			- Makefile.bazel and fxos-bld shd be sync always. 
+			- Once the above is done. We have to give demo and send a flyer Notice please use this wrapped and avoid make to developers.
+			- Educate developers.
+			- Test Build by removing Makefiles.
+			
+		RBE Changes to MAINLINE - uxbridge/FXOS_2_19_MAIN.
+		
+			https://jira-eng-rtp3.cisco.com/jira/browse/BAZEL-548
+			
+			Remote Build Execution - Buildbarn 
+			
+			- Prerequicites - 
+				- Hermiticity - No Hardcoding of the Workspace Variables.
+				- staging branch - uxbridge/BAZEL_BRANCH - RBE Changes - Tested.
+				- We increased systems.
+				
+			What is pending?
+			
+			- Port RBE changes from Staging uxbridge/BAZEL_BRANCH to Mainline uxbridge/FXOS_2_19_MAIN
+			- Initial PR - https://github.com/cisco-sbg-emu/netsec-fxos/pull/926
+			- CL from staging - Cherry Pick the changes - https://stbu-p4-swarm.cisco.com/reviews/4705836/
+			
+			- Cisco AI
+				- Refreshes Cache? - Readonly and Writeonly Cache Mechanism
+				- Cluster  config files needs to be updated accordingly. - Revanth Mallaruppu
+			
+			Hold.
+			
+		Address Codex Review Report for the Bazel Core Files - 
+		
+			Initial PR is Raised - https://github.com/cisco-sbg-emu/netsec-fxos/pull/1032
+			
+				- Test locally the Build for one platform - Bazel Tpk. - Then Raise PR
+				- Raise PR - 10 Platforms. If success
+				- Load this locally generated to the Sanity Pipeline.
+				- Green. 
+				
+		Remote Cache Issues - 
+		
+			Splunk. Monitor the builds to get max cache bazel cache
+			Cache percent why low
+			Artifactory server - this has some changes.
+				
+			3 Nodes Locations -
+				rtp 
+				sjc 
+				rch 
+			
+				sjc is master node and location 
+			
+			Upload to sjc location 
+				this takes time to replicate the cache into other location rtp rch 
+				
+			Precommit is ran on rtp and if cache not avalibale on rtp it invalidates the 1% cache remains.
+			
+		Prebuilt Stuff - Monitor
+		 
+			- Prebuilt FXMGR and Bazel Remote Cache Job 
+			
+				- fxmgr/**/*.xml this job triggers, this includes the fxmgr artifacts upload and upon bazel cache upload.
+				- https://engci-private-rtp.cisco.com/jenkins/firepower-precommit-asa-fxos/job/Cache/job/fxos/job/bz_remote_cache_git/
+				- This is unpredictable behaviour for only remote cache. Cache is not consistent.
+				
+			- Prebuilt Bitbake - Sysroot.
+			
+				- fxos/linux/** - more frequent. Very consistent and used almost every precommit.
+				- https://engci-private-sjc.cisco.com/jenkins/ssp/job/fxplatform/job/BAZEL/job/BITBAKE_CACHE/job/prebuilt_bb/ 
+						
+				earlier - 
+				
+				fxos/linux - make for every precommit 
+					for one platform 60 mins - bitbake build yocto time 35 -40 mins. Some files sysroot files
+					prebuilt_bb 2 mins. 
+		
+			
+		ccs modules - a component which is in ASA and FXOS
+		
+			- The 105~ Makefiles are indentical of both ASA and FXOS
+				- ccs/chm/Makefile in ASA and FXOS Makefile is same.
+				- changes here in makefile from dev can get waterfalled without any manual changes from Asa to fxos and vice versa
+				
+				- Bazel Build Files. 
+					Make both BUILD file of FXOS and ASA in ccs module indentical. 
+					Avoid multiple commits.
+					
+			https://cisco-sbg.atlassian.net/wiki/spaces/SBG/pages/1369863449/CCS+Module+Alignment+-+Synchronization+Plan+for+FXOS+and+ASA+Codebases
+			
+		

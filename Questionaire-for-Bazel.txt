@@ -1,0 +1,50 @@
+BAZEL QUESTIONAIRE
+
+1. Can you explain what Bazel and its primary purpose in the context of software development?
+A. Bazel is an open-source build tool developed by Google. It is designed to build and test software projects of any size, 
+   quickly and efficiently. Its primary purpose is to provide a reliable and scalable build infrastructure 
+   that can handle large-scale projects with complex dependencies.
+
+2. How does Bazel differ from other build tools like Make, Ant, or Gradle? What are its unique features?
+A. Bazel differs from other build tools in several ways. It utilizes a build language that supports multiple programming languages and platforms, 
+   it employs a hermetic, reproducible build approach, and it provides a robust caching mechanism that speeds up build times significantly. 
+   Additionally, Bazel's dependency graph and incremental build features make it well-suited for large and complex projects.
+
+3. What are some advantages of using Bazel for large-scale software projects compared to other build tools?
+A. Advantages of using Bazel for large-scale software projects include improved build performance, reliable and reproducible builds, 
+   support for multiple programming languages, and the ability to handle complex dependency graphs effectively. 
+   Its caching mechanism also contributes to faster build times for subsequent builds.
+
+4. Can you describe the key components of the Bazel build file and how they contribute to the build process?
+A. The key components of a Bazel build file include rules, targets, and dependencies. 
+   The build file typically consists of rules that define how to build specific targets, such as binaries or libraries. 
+   These rules specify dependencies and actions to be taken during the build process.
+
+5. How does Bazel handle dependency management, and what are some best practices for managing dependencies in Bazel?
+A. Bazel manages dependencies through its BUILD files. Developers declare dependencies explicitly in these files, 
+   enabling Bazel to construct a dependency graph for the project. Bazel uses this graph to determine the optimal order for building targets and
+   to enforce hermetic builds, ensuring that builds are reproducible and consistent.
+
+6. What are some strategies for optimizing build performance in Bazel, especially for large and complex projects?
+A. To optimize build performance in Bazel, developers can leverage features such as caching, remote execution, and incremental builds. 
+   Additionally, structuring the project to take advantage of Bazel's dependency management system and employing workspace rules can significantly 
+   improve build times for large projects.
+
+7. How does Bazel support different programming languages and platforms? Can you provide examples of how it can be used in various development environments?
+A. Bazel supports various programming languages and platforms, including but not limited to C++, Java, Python, and Go. 
+   It can be used in different development environments, including local workstations, continuous integration servers,
+   and cloud-based build and test environments, making it versatile for diverse project requirements.
+
+8. What are some common challenges that developers might face when adopting Bazel, and how would you address or mitigate these challenges?
+A. Common challenges when adopting Bazel may include a learning curve associated with the build language, transitioning from existing build systems, 
+   and adapting to Bazel's strict hermetic build approach. These challenges can be mitigated by providing comprehensive training, documentation,
+   and support for developers during the adoption phase.
+
+9. Can you explain the concept of Bazel's sandboxing and how it contributes to a more secure and reproducible build environment?
+A. Bazel's sandboxing feature creates an isolated build and test environment for each target, ensuring that the build process is predictable and reproducible.
+   Sandboxing helps prevent unintended interactions between different parts of the build and enhances overall build reliability and security.
+
+10. How does Bazel integrate with continuous integration and continuous deployment (CI/CD) pipelines, and what are some best practices for incorporating Bazel into a CI/CD workflow?
+A. Bazel integrates seamlessly with CI/CD pipelines through its command-line interface and build server protocols.
+   Best practices for incorporating Bazel into CI/CD workflows include leveraging Bazel's caching mechanisms, utilizing remote execution for scalability,
+   and integrating with other CI/CD tools such as Jenkins or GitLab CI to automate the build and test processes.

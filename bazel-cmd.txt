@@ -1,0 +1,208 @@
+#------------------------------------------------------------------
+# Copyright (c) 2026 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+#!/bin/bash
+
+# Bazel build wrapper script for FXOS
+# Usage: ./bazel-cmd <module> [flags...]
+
+# --- Setup ---
+source "${WORKSPACE}/global_variable_declaration.sh"
+export PATH=${PATH}:${WORKSPACE}/fxos/tools/bazel
+export XDG_CACHE_HOME=${WORKSPACE}/_bazel
+
+# --- Help ---
+show_help() {
+    cat <<'EOF'
+Usage: bazel-cmd <module> [flags...]
+   or: bazel-cmd clean | deep-clean
+
+Flags:
+  -lt, --list-targets    List targets in module
+  -c, --clean            Clean module-specific build output
+  -v                     Verbose: Add --subcommands
+  -vv                    More verbose: Add --subcommands --sandbox_debug
+  -vvv                   Most verbose: Add --subcommands --sandbox_debug --verbose_failures
+  --target=<name>        Run specific target by name (use -lt to see target names)
+
+Examples:
+  bazel-cmd fxos/infrastructure/qat                           (builds :all)
+  bazel-cmd fxos/infrastructure/qat -lt
+  bazel-cmd fxos/infrastructure/qat --target=qat_lib
+  bazel-cmd fxos/infrastructure/qat --target=qat_lib -v
+  bazel-cmd fxos/infrastructure/qat --target=qat_lib -vvv
+  bazel-cmd fxos/infrastructure/qat -c
+  bazel-cmd clean
+  bazel-cmd deep-clean
+EOF
+}
+
+# --- Global clean commands ---
+if [[ $# -eq 1 && "$1" == "clean" ]]; then
+    echo "Running bazel clean"
+    echo "Executing: bazel clean"
+    echo ""
+    cd "${WORKSPACE}" || exit 1
+    bazel clean
+    exit $?
+elif [[ $# -eq 1 && "$1" == "deep-clean" ]]; then
+    echo "Running bazel deep clean"
+    echo "Executing: bazel clean --expunge"
+    echo ""
+    cd "${WORKSPACE}" || exit 1
+    bazel clean --expunge
+    rm -rf "${XDG_CACHE_HOME}/"
+    exit $?
+fi
+
+# --- Validate arguments ---
+if [[ $# -lt 1 ]]; then
+    show_help
+    exit 1
+fi
+
+MODULE="${1%/}"
+shift
+
+# --- Parse flags ---
+LIST_TARGETS=0
+MODULE_CLEAN=0
+VERBOSE_LEVEL=0
+TARGET_NAME=""
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -lt|--list-targets) LIST_TARGETS=1 ;;
+        -c|--clean)         MODULE_CLEAN=1 ;;
+        -v)                 VERBOSE_LEVEL=1 ;;
+        -vv)                VERBOSE_LEVEL=2 ;;
+        -vvv)               VERBOSE_LEVEL=3 ;;
+        --target=*)
+            TARGET_NAME="${1#--target=}"
+            if [[ -z "$TARGET_NAME" ]]; then
+                echo "Error: --target flag requires a target name"
+                exit 1
+            fi
+            ;;
+        --help|-h)          show_help; exit 0 ;;
+        *)
+            echo "Error: Unknown flag '$1'"
+            show_help
+            exit 1
+            ;;
+    esac
+    shift
+done
+
+# --- Validate ARTIFACTORY_TOKEN ---
+if [[ -z "$ARTIFACTORY_TOKEN" ]]; then
+    echo "================================================================================"
+    echo "  ERROR: ARTIFACTORY_TOKEN is not set"
+    echo ""
+    echo "  1. Generate token: https://confluence-eng-rtp2.cisco.com/conf/display/SBG/Generate+an+identity+token+in+artifactory"
+    echo "  2. Add to ~/.bashrc:"
+    echo "     export ARTIFACTORY_USER=<your_cec_id>"
+    echo "     export ARTIFACTORY_TOKEN=<your_identity_token>"
+    echo "  3. Run: source ~/.bashrc"
+    echo "================================================================================"
+    exit 1
+fi
+
+ARTIFACTORY_USER="${ARTIFACTORY_USER:-$(whoami)}"
+
+# --- Create .netrc ---
+echo "machine engci-maven.cisco.com" > "${WORKSPACE}/.netrc"
+echo "login ${ARTIFACTORY_USER}" >> "${WORKSPACE}/.netrc"
+echo "password ${ARTIFACTORY_TOKEN}" >> "${WORKSPACE}/.netrc"
+chmod 600 "${WORKSPACE}/.netrc"
+export NETRC="${WORKSPACE}/.netrc"
+
+# --- Verbose flags ---
+verbose_flags=""
+case $VERBOSE_LEVEL in
+    1) verbose_flags="--subcommands" ;;
+    2) verbose_flags="--subcommands --sandbox_debug" ;;
+    3) verbose_flags="--subcommands --sandbox_debug --verbose_failures" ;;
+esac
+
+cd "${WORKSPACE}" || exit 1
+
+# --- List targets ---
+if [[ $LIST_TARGETS -eq 1 ]]; then
+    echo "Executing: bazel query \"kind(rule, //$MODULE:*) except kind(filegroup, //$MODULE:*)\""
+    echo ""
+    echo "Targets available in $MODULE:"
+    echo ""
+
+    targets=$(bazel query "kind(rule, //$MODULE:*) except kind(filegroup, //$MODULE:*)" 2>/dev/null | sed "s|^//${MODULE}:\(.*\)|\1|" | sort)
+
+    if [[ $? -ne 0 || -z "$targets" ]]; then
+        echo "Error: Unable to query targets or no targets found in $MODULE"
+        echo "Make sure the module path is correct and BUILD.bazel file exists."
+    else
+        for target in $targets; do
+            echo "  $target"
+        done
+    fi
+    echo ""
+    echo "bazel-cmd $MODULE --target=<target>"
+    echo ""
+    exit 0
+
+# --- Module clean ---
+elif [[ $MODULE_CLEAN -eq 1 ]]; then
+    CLEAN_PATH="bazel-out/${CPU}-dbg-${PLATFORM_STRING}/bin/${MODULE}"
+    echo "Cleaning module build output: $CLEAN_PATH"
+    if [[ -d "$CLEAN_PATH" ]]; then
+        echo "Executing: rm -rf $CLEAN_PATH"
+        rm -rf "$CLEAN_PATH"
+        echo "Build output for $MODULE cleaned successfully."
+    else
+        echo "Build output directory $CLEAN_PATH does not exist."
+    fi
+    echo ""
+    exit 0
+
+# --- Build specific target ---
+elif [[ -n "$TARGET_NAME" ]]; then
+    echo "Getting target list for $MODULE..."
+    targets=$(bazel query "kind(rule, //$MODULE:*) except kind(filegroup, //$MODULE:*)" 2>/dev/null | sed "s|^//${MODULE}:\(.*\)|\1|" | sort)
+
+    if [[ $? -ne 0 || -z "$targets" ]]; then
+        echo "Error: Unable to query targets in $MODULE"
+        exit 1
+    fi
+
+    target_found=0
+    for target in $targets; do
+        [[ "$target" == "$TARGET_NAME" ]] && { target_found=1; break; }
+    done
+
+    if [[ $target_found -eq 0 ]]; then
+        echo "Error: Target '$TARGET_NAME' not found. Available targets:"
+        for t in $targets; do
+            echo "  $t"
+        done
+        exit 1
+    fi
+
+    echo "Running target: $TARGET_NAME"
+    echo "Executing: bazel build --config=${CONFIG} //${MODULE}:${TARGET_NAME} ${verbose_flags} --sandbox_writable_path=${WORKSPACE}"
+    echo ""
+
+    date
+    time bazel build --config="${CONFIG}" "//${MODULE}:${TARGET_NAME}" ${verbose_flags} --sandbox_writable_path="${WORKSPACE}"
+    exit $?
+
+# --- Build all targets ---
+else
+    echo "Building all targets in $MODULE with config: $CONFIG"
+    echo "Executing: bazel build --config=${CONFIG} //${MODULE}:all ${verbose_flags} --sandbox_writable_path=${WORKSPACE}"
+    echo ""
+
+    date
+    time bazel build --config="${CONFIG}" "//${MODULE}:all" ${verbose_flags} --sandbox_writable_path="${WORKSPACE}"
+    exit $?
+fi

@@ -1,0 +1,229 @@
+cat .p4config
+P4PORT=ssl:sbg-perforce.esl.cisco.com:1666
+P4USER=andhondi
+P4CLIENT=andhondi-LINA_BAZEL
+P4IGNORE=.p4ignore
+
+export BRANCH_NAME="uxbridge/latest"
+export REMOTE_SSCACHE=1
+export SSCACHE_PROXY_SERVER=https://fp-sscache-bgl.cisco.com/
+
+export ARTIFACTORY_USER=<YOUR_USERNAME>
+export ARTIFACTORY_TOKEN=<YOUR_ARTIFACTORY_TOKEN>
+
+export PATH=${PATH}:${WORKSPACE}/fxos/tools/bazel ; export XDG_CACHE_HOME=$WORKSPACE/_bazel
+
+./fxos/tools/lfbff_build/parser/lfbff_parser -p -f fxos-k8-fp3k-lfbff.82.18.0.287i.SSA -o .
+
+./../fxos/tools/lfbff_build/parser/lfbff_parser -p -f fxos-k8-fp3k-lfbff.82.19.0.132i.SSA -o .
+
+mkdir temp
+cp InitRd temp/rootfs.cpio.zst
+cd temp
+zstdcat rootfs.cpio.zst > rootfs.cpio 2>/dev/null
+cpio -idv < rootfs.cpio >& files.txt
+sort files.txt >& sfiles.txt
+
+xz -dc InitRd > rootfs.cpio 2>/dev/null
+cpio -t < rootfs.cpio 2>/dev/null | grep -v "^[0-9]* blocks$" | grep -v "^cpio:" | sort > sorted_files.txt
+
+is:open is:pr review-requested:andhondi_cisco
+
+bazel clean  
+bazel build --config=tpk_dbg //common/aaa:aaa
+bazel build --config=tpk_dbg //fxos/infrastructure/csp/csp-sign:all
+
+curl -u "fp-build-deploy.gen:<YOUR_ARTIFACTORY_TOKEN>" -T testfile.txt "https://engci-maven.cisco.com/artifactory/bazel-cache-generic/fxplatform/misc/testfile.txt"
+
+https://engci-maven-master.cisco.com/artifactory/bazel-cache-fxos-generic/fxplatform/uxbridge/latest/
+
+/auto/sspserv1/swims-signing/swims_tic_gen
+
+Write Cred - 
+
+fp-build-deploy.gen:<YOUR_ARTIFACTORY_TOKEN>
+
+Git Commands -- 
+EXPORT="export BRANCH_NAME="temple/latest" ; export REMOTE_SSCACHE=1 ; export WORKSPACE="/workspace" ; export ARTIFACTORY_USER=<YOUR_USERNAME> ; export ARTIFACTORY_TOKEN=<YOUR_ARTIFACTORY_TOKEN>"
+
+git clone https://bitbucket-eng-sjc1.cisco.com/bitbucket/scm/sr/ssp-utilities.git
+Do Changes and do
+git status 
+git add . <acrding to git status>
+	git edit compareBuildLogs.py
+	git open compareBuildLogs.py
+	git add compareBuildLogs.py
+git commit -m "Updated compareBuildLogs.py"
+git push
+git pull
+
+# Preview the unshelve operation first
+p4 unshelve -n -s 4654813 -S //depot/fxplatform/temple/FXOS_2_18_MAIN/...
+
+# Actually perform the unshelve
+p4 unshelve -s 4654813 -S //depot/fxplatform/temple/FXOS_2_18_MAIN/...
+
+# Resolve any conflicts if needed
+p4 resolve
+
+.\tf-env\Scripts\activate
+
+find pkgdiff_report/ -name "File*.txt" -exec awk 'NR > 9 { print FILENAME; exit }' {} \;
+
+p4 diff $(p4 opened | grep Makefile | awk '{print $1}' | sed 's/#[0-9]*$//' | sed 's|//depot/fxplatform/temple/FXOS_2_18_MAIN/||') >& diff.txt
+
+python3 -m http.server 8000
+
+https://stackoverflow.com/questions/20948905/how-to-unshelve-a-shelved-changelist-to-another-branch-prior-to-perforce-2013
+
+p4 unshelve -s 4268237 -b fxplatform-temple-temple_2_18_poc
+p4 integrate //depot/fxplatform/uxbridge/FXOS_2_19_MAIN/...@4770386 //depot/fxplatform/uxbridge/2_19_MAIN_GIT/...
+
+bazel --output_user_root=${WORKSPACE} build --config=arm_dbg --define=path=${WORKSPACE} //platform/marvell/switch_driver:switch_driver
+
+bazel --output_user_root=${WORKSPACE} build --config=ssp --platform_suffix=ssp --define=path=${WORKSPACE} //Xpix/sfr/unittest:sfr-ut
+
+bazel --output_user_root=${WORKSPACE} build --config=unittest --platform_suffix=unittest_x86_64 --define=path=${WORKSPACE} //Xpix/target/unittest_x86_64:ut_run_summary -s --sandbox_debug
+bazel test --define=sf_prefix=/src/_build/ftd --config=ftd --platform_suffix=ftd //src/libraries/sftls/unit-tests:all
+bazel test --define=sf_prefix=/src/_build/ftd --config=ftd --platform_suffix=ftd //src/libraries/sftls/unit-tests:all --test_env=LD_LIBRARY_PATH=${SF_PREFIX}/lib64
+bazel build --define=sf_prefix=/src/_build/ftd --config=ftd --platform_suffix=ftd //src/libraries/sftls/unit-tests:all
+
+pwd
+/users/andhondi
+b18-vms-vm0079:~ > rm -rf .m2/repository/
+
+(https://confluence-eng-rtp2.cisco.com/conf/display/DEV/MIPS+Lina+Corefile+Analysis)
+
+RBE - Setup 
+
+Three Nodes
+
+ssh andhondi@fp-bzlrm-bgl-1
+ssh andhondi@fp-bzlrm-bgl-2
+ssh andhondi@fp-bzlrm-bgl-3
+
+sudo useradd -m -s /bin/bash -G wheel,docker <username>
+sudo passwd <username>
+
+sudo usermod -G wheel,docker <username>
+
+http://fp-bzlrm-bgl-1:7982/
+
+http://fp-sjc-50:7982/
+
+http://sjc-vms-vm1007:7982/
+
+http://b18-vms-vm0216:7982/
+
+Download below file:
+BAZEL - 
+wget https://engci-maven-master.cisco.com/artifactory/ssp-temple/fxplatform/tpkos/debug/82.18.0/82.18.0.287i/fxos-k8-fp3k-lfbff.82.18.0.287i.SSA
+MAKE - 
+wget https://engci-maven-master.cisco.com/artifactory/ssp-temple/fxplatform_old_make/tpkos/debug/82.18.0/82.18.0.287i/fxos-k8-fp3k-lfbff.82.18.0.287i.SSA
+
+Commands
+
+make -C fxos/tools/libjson
+make -C fxos/tools/ssd_parser
+make -C fxos/tools
+
+
+
+#1. ./buildBazel.sh -BcpF 
+    where, B for bazel
+           c for clean 
+               p for RPM 
+               F for FMC_GWT_UI
+
+Above command will do a full build.
+
+#2. If you don't want full build, then run following pre-req,
+
+    cd devenv/proxy; mvn clean install
+    cd devenv/tools; mvn clean install
+    cd devenv/components; mvn clean install
+    cd devenv/apps; mvn clean install
+
+    sh bazel_rules/autogen_config.sh
+
+Then we can build individual modules with bazel command
+
+bazel build command: bazel --output_user_root=${WORKSPACE}/_bazel build -s //<module>:<target>
+bazel test command: bazel --output_user_root=${WORKSPACE}/_bazel test -s //<module>:<target> 
+
+https://stbu-p4-swarm.cisco.com/changes/4783736 - Version Change CL 
+
+
+Rebuild - bazel --output_user_root=${WORKSPACE}/_bazel clean  ; mvn clean ; ./buildBazel.sh -BcpF 
+
+
+the above commands shd be run if they dont see  lfbff_parser in this location fxos/tools/lfbff_build/parser keep condition 
+and then run - [dir shd be created according to the link and version like down example ]
+
+
+and now we need to get both the make and bazel that is in the link provided if u see the diff bazel is "fxplatform" make is "fxplatform_old_make"
+So u need to create on script to do all the above mentioned like input if is given 82.18.0.287i then u shd go to 82.18.0 and then 82.18.0.287i then pick the above  mentioned image of both the make and bazel and do the commands get the files list of both and do diff and store in a seperate file .txt
+
+same way can take make also and compared
+
+test:
+	@echo CFLAGS = $(CFLAGS)
+	@echo CPPFLAGS = $(CPPFLAGS)
+	@echo CXXFLAGS = $(CXXFLAGS)
+
+find Xpix -type f -mtime -1 | grep BUILD
+
+load("//:fp_rules/macros.bzl", "fp_binary", "fp_library")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+	name = "_headers",
+	srcs = glob(["*.h"]),
+)
+
+ARM_SPECIFIC_COPTS = ["-mcpu=neoverse-n2 -march=armv8.5-a+crypto"]
+
+COPTS_INCS = [ 
+	"-fPIC -DSSP_CCS",
+    "-fpie -pie -O3 -include openosc.h -lopenosc -fstack-protector-strong -Wl,-z,relro,-z,now -Wl,-export-dynamic -Bsymbolic -shared -m64 -march=core2 ",
+    "-DIS_LIB -DPIC",
+    "-DSSP_OS -DTARGET_LITTLE_ENDIAN",
+    "-Wall -W -Wno-format -Wpointer-arith -Wcast-align -Wchar-subscripts -fno-strict-aliasing ",
+    "-Wno-uninitialized -fno-omit-frame-pointer -DTARGET_64_BIT ",
+    "-fno-builtin-printf -fno-builtin-_exit -fno-builtin-exit -fno-builtin-fprintf -Wno-pointer-sign ",
+	]
+
+LINKOPTS_LIB = ["-shared"]
+
+lp_binary(
+    name = "",
+    srcs = [
+        ":_headers",
+		":",
+    ],
+    copts = COPTS_INCS + ARM_SPECIFIC_COPTS,
+    linkopts = LINKOPTS_LIB,
+)
+
+sh_binary(
+    name = "install_",
+    srcs = ["install.sh"],
+)
+
+genrule(
+        name="rename_appagent",
+        srcs=[":appagent_lib"],
+        outs=["appagent.so.dbg"],
+        cmd="cp -f -v $< $@",
+)
+
+  screen -S lina
+  ls
+  screen -ls
+  screen -RD lina
+
+
+
+
+

@@ -1,0 +1,549 @@
+Code Coverage Report ----
+
+1.Checking the make way output and replicating its targets for all tests and the test is now genrating the targets as per Makeway CL for aaditional targets -- https://stbu-p4-swarm.cisco.com/changes/3650274
+
+2.To go for Code-coverage we need to build the code in instrumental way and included all the copts which uses in the instrumental code "--coverage -fprofile-arcs -ftest-coverage"
+
+3.Commands used in the excution of the test and coverage are ---
+	--- bazel --output_user_root=${WORKSPACE} clean;bazel --output_user_root=${WORKSPACE} test --config=host_cpp_x86_64 --define=path=${WORKSPACE} --collect_code_coverage --cache_test_results=no --instrumentation_filter="//fxos/infrastructure/ssp-syslog/[/:all]" //fxos/infrastructure/ssp-syslog/unittest:test_exec.out
+	--- bazel --output_user_root=${WORKSPACE} clean;bazel --output_user_root=${WORKSPACE} run --config=host_cpp_x86_64 --define=path=${WORKSPACE} --collect_code_coverage --cache_test_results=no //fxos/infrastructure/ssp-syslog/unittest:test_exec.out
+	--- bazel --output_user_root=${WORKSPACE} clean;bazel --output_user_root=${WORKSPACE} coverage --combined_report=lcov --config=host_cpp_x86_64 --define=path=${WORKSPACE} --collect_code_coverage --cache_test_results=no //fxos/infrastructure/ssp-syslog/unittest:test_exec.out
+
+4.There is a script file which helps to generate ".cfg" file  "ut_framework/cpp_tools/create_gcovr_config.sh" made it run through bazel but still unable to get the output file "ut_framework/cpp_tools/gcovr.cfg"
+
+5.the result directory remains empty for every attempt done.
+
+
+BAZEL COMMAND ----
+
+bazel --output_user_root=${WORKSPACE} clean ; bazel --output_user_root=${WORKSPACE} coverage --combined_report=lcov --config=host_cpp_x86_64 --define=path=${WORKSPACE} --collect_code_coverage --cache_test_results=no //fxos/infrastructure/ssp-syslog/unittest:test_exec.out ; bazel --output_user_root=${WORKSPACE} run --config=host_cpp_x86_64 --define=path=${WORKSPACE} --collect_code_coverage --cache_test_results=no //fxos/infrastructure/ssp-syslog/unittest:test_exec.out
+
+
+CONSOLE OUTPUT ----
+
+WARNING: Ignoring JAVA_HOME, because it must point to a JDK, not a JRE.
+INFO: Starting clean (this may take a while). Consider using --async if the clean takes more than several minutes.
+INFO: Multiplexer process for Javac has closed its output stream
+WARNING: Ignoring JAVA_HOME, because it must point to a JDK, not a JRE.
+Loading: 
+Loading: 
+Loading: 0 packages loaded
+INFO: Using default value for --instrumentation_filter: "^//fxos/infrastructure/ssp-syslog/unittest[/:]".
+INFO: Override the above default with --instrumentation_filter
+Analyzing: target //fxos/infrastructure/ssp-syslog/unittest:test_exec.out (1 packages loaded, 0 targets configured)
+DEBUG: /home/andhondi/Urus/toolchain/host_cpp_x86_64.bzl:109:10: this is build in sysroot :::::::::::::::::::::::::::::::::::::::::::/home/andhondi/Urus/linux/fxos/root/
+INFO: Analyzed target //fxos/infrastructure/ssp-syslog/unittest:test_exec.out (62 packages loaded, 1878 targets configured).
+ checking cached actions
+INFO: Found 1 test target...
+[0 / 2] [Prepa] Writing file fxos/infrastructure/ssp-syslog/unittest/test_exec.out/baseline_coverage.dat
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-cardinalities.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-cardinalities.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-test-part.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-test-part.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Compiling fxos/infrastructure/ssp-syslog/ssp_syslog.c', configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -iquote external/bazel_tools -iquote bazel-out/x86_64-fastbuild/bin/external/bazel_tools -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem '-std=c++11' -g -Wall -Wextra -pthread -Wno-error -DTARGET_UNITTEST --coverage -fprofile-arcs -ftest-coverage -I linux/fxos/root/usr/lib64 -I fxos/infrastructure/ssp-syslog -I ut_framework/cpp_tools/unittest/googletest/googletest/include -I fxos/infrastructure/ssp-syslog/unittest -c fxos/infrastructure/ssp-syslog/ssp_syslog.c -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.o)
+# Configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-typed-test.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-typed-test.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest_main [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock_main.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -I ut_framework/cpp_tools/unittest/googletest/googlemock/include -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock_main.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-matchers.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-matchers.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-printers.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-printers.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-port.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-port.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # @bazel_tools//tools/jdk:platformclasspath [action 'JavaToolchainCompileClasses external/bazel_tools/tools/jdk/platformclasspath_classes [for tool]', configuration: af4ea4057f565ccdaee774b9747dbb84a14488f905943de564317a8e5b5c0f92, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+  external/remotejdk11_linux/bin/javac -source 8 -target 8 -Xlint:-options -cp external/remotejdk11_linux/lib/tools.jar -d bazel-out/k8-opt-exec-2B5CBBC6/bin/external/bazel_tools/tools/jdk/platformclasspath_classes external/bazel_tools/tools/jdk/DumpPlatformClassPath.java)
+# Configuration: af4ea4057f565ccdaee774b9747dbb84a14488f905943de564317a8e5b5c0f92
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-filepath.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-filepath.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-death-test.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-death-test.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-spec-builders.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-spec-builders.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-matchers.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-matchers.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-internal-utils.cc', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-internal-utils.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+INFO: From Compiling fxos/infrastructure/ssp-syslog/ssp_syslog.c:
+fxos/infrastructure/ssp-syslog/ssp_syslog.c: In function 'int32_t ssp_logger(char*, char*, char*, char*)':
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:94:100: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_no_prefix_str[] = {system_cmd, "-p", str_log_level, "-t", module_name, msg_buf, NULL};
+                                                                                                    ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:94:100: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:95:94: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_no_module_name[] = {system_cmd, "-p", str_log_level, prefix_str, msg_buf, NULL};
+                                                                                              ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:96:96: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_no_module_name_no_prefix_str[] = {system_cmd, "-p", str_log_level, msg_buf, NULL};
+                                                                                                ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:97:130: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_with_module_name_and_prefix_str[] = {system_cmd, "-p", str_log_level, "-t", module_name, prefix_str, msg_buf, NULL};
+                                                                                                                                  ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:97:130: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+fxos/infrastructure/ssp-syslog/ssp_syslog.c: In function 'void print_log_to_file(char*)':
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:76:35: warning: 'snprintf' output may be truncated before the last format character [-Wformat-truncation=]
+     snprintf(print_cmd, STR_SIZE, "%s %s", time_str, buf);
+                                   ^~~~~~~
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:76:13: note: 'snprintf' output 2 or more bytes (assuming 2049) into a destination of size 2048
+     snprintf(print_cmd, STR_SIZE, "%s %s", time_str, buf);
+     ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Compiling fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog_ut.cpp', configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -iquote external/bazel_tools -iquote bazel-out/x86_64-fastbuild/bin/external/bazel_tools -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem '-std=c++11' -g -Wall -Wextra -pthread -Wno-error -DTARGET_UNITTEST --coverage -fprofile-arcs -ftest-coverage -I linux/fxos/root/usr/lib64 -I fxos/infrastructure/ssp-syslog -I ut_framework/cpp_tools/unittest/googletest/googletest/include -I fxos/infrastructure/ssp-syslog/unittest -c fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog_ut.cpp -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.o)
+# Configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988
+# Execution platform: @local_config_platform//:host
+[7 / 28] Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc; 0s processwrapper-sandbox ... (16 actions, 15 running)
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Compiling fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog.c', configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -iquote external/bazel_tools -iquote bazel-out/x86_64-fastbuild/bin/external/bazel_tools -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -lopenosc -isystem '-std=c++11' -g -Wall -Wextra -pthread -Wno-error -DTARGET_UNITTEST --coverage -fprofile-arcs -ftest-coverage -I linux/fxos/root/usr/lib64 -I fxos/infrastructure/ssp-syslog -I ut_framework/cpp_tools/unittest/googletest/googletest/include -I fxos/infrastructure/ssp-syslog/unittest -c fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog.c -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.o)
+# Configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988
+# Execution platform: @local_config_platform//:host
+INFO: From Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock_main.cc:
+g++: warning: ut_framework/cpp_tools/unittest/googletest/googlemock/include: linker input file unused because linking not done
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest_main [action 'Linking ut_framework/cpp_tools/unittest/googletest/libgtest_main.a', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/ar rcsD bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest_main.a bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+[23 / 28] Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc; 2s processwrapper-sandbox ... (2 actions, 1 running)
+SUBCOMMAND: # @bazel_tools//tools/jdk:platformclasspath [action 'JavaToolchainCompileBootClasspath external/bazel_tools/tools/jdk/platformclasspath.jar [for tool]', configuration: af4ea4057f565ccdaee774b9747dbb84a14488f905943de564317a8e5b5c0f92, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+  external/remotejdk11_linux/bin/java -XX:+IgnoreUnrecognizedVMOptions '--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.platform=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED' -cp bazel-out/k8-opt-exec-2B5CBBC6/bin/external/bazel_tools/tools/jdk/platformclasspath_classes:external/remotejdk11_linux/lib/tools.jar DumpPlatformClassPath bazel-out/k8-opt-exec-2B5CBBC6/bin/external/bazel_tools/tools/jdk/platformclasspath.jar external/remotejdk11_linux)
+# Configuration: af4ea4057f565ccdaee774b9747dbb84a14488f905943de564317a8e5b5c0f92
+# Execution platform: @local_config_platform//:host
+[24 / 28] JavaToolchainCompileBootClasspath external/bazel_tools/tools/jdk/platformclasspath.jar [for tool]; 1s processwrapper-sandbox
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Linking ut_framework/cpp_tools/unittest/googletest/libgtest.a', configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/ar rcsD bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest.a bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.o)
+# Configuration: fb371519defb5ec7bc630e54c7fe77ca177b7d0ea30372db7586b45faf607dd0
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Linking fxos/infrastructure/ssp-syslog/unittest/test_exec.out', configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest_main.a bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest.a -lgcov -pthread -Wl,-S --coverage -lstdc++)
+# Configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988
+# Execution platform: @local_config_platform//:host
+[26 / 28] JavaToolchainCompileBootClasspath external/bazel_tools/tools/jdk/platformclasspath.jar [for tool]; 2s processwrapper-sandbox
+SUBCOMMAND: # @remote_coverage_tools//:Main [action 'Building external/remote_coverage_tools/Main.jar () [for tool]', configuration: af4ea4057f565ccdaee774b9747dbb84a14488f905943de564317a8e5b5c0f92, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    LC_CTYPE=en_US.UTF-8 \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+  external/remotejdk11_linux/bin/java -XX:-CompactStrings '--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.resources=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED' '--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED' '--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED' '--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED' '--add-opens=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED' '--add-opens=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED' '--add-opens=java.base/java.nio=ALL-UNNAMED' '--add-opens=java.base/java.lang=ALL-UNNAMED' '-Dsun.io.useCanonCaches=false' -Xlog:disable '-Xlog:all=warning:stderr:uptime,level,tags' -jar external/remote_java_tools/java_tools/JavaBuilder_deploy.jar @bazel-out/k8-opt-exec-2B5CBBC6/bin/external/remote_coverage_tools/Main.jar-0.params @bazel-out/k8-opt-exec-2B5CBBC6/bin/external/remote_coverage_tools/Main.jar-1.params)
+# Configuration: af4ea4057f565ccdaee774b9747dbb84a14488f905943de564317a8e5b5c0f92
+# Execution platform: @local_config_platform//:host
+[28 / 32] [Prepa] Writing file fxos/infrastructure/ssp-syslog/unittest/test_exec.out.instrumented_files ... (2 actions, 0 running)
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Testing //fxos/infrastructure/ssp-syslog/unittest:test_exec.out', configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    BAZEL_CC_COVERAGE_TOOL=GCOV \
+    CC_CODE_COVERAGE_SCRIPT=external/bazel_tools/tools/test/collect_cc_coverage.sh \
+    COVERAGE_DIR=bazel-out/x86_64-fastbuild/testlogs/_coverage/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test \
+    COVERAGE_GCOV_PATH='' \
+    COVERAGE_MANIFEST=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out.instrumented_files \
+    COVERAGE_OUTPUT_FILE=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/coverage.dat \
+    EXPERIMENTAL_SPLIT_XML_GENERATION=1 \
+    GENERATE_LLVM_LCOV=0 \
+    IS_COVERAGE_SPAWN=0 \
+    JAVA_RUNFILES=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out.runfiles \
+    LCOV_MERGER=bazel-out/k8-opt-exec-2B5CBBC6/bin/external/remote_coverage_tools/Main \
+    LLVM_COV='' \
+    LLVM_PROFDATA='' \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PYTHON_RUNFILES=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out.runfiles \
+    RUNFILES_DIR=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out.runfiles \
+    RUNTEST_PRESERVE_CWD=1 \
+    RUN_UNDER_RUNFILES=1 \
+    SPLIT_COVERAGE_POST_PROCESSING=0 \
+    TEST_BINARY=fxos/infrastructure/ssp-syslog/unittest/test_exec.out \
+    TEST_INFRASTRUCTURE_FAILURE_FILE=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.infrastructure_failure \
+    TEST_LOGSPLITTER_OUTPUT_FILE=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.raw_splitlogs/test.splitlogs \
+    TEST_PREMATURE_EXIT_FILE=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.exited_prematurely \
+    TEST_SIZE=medium \
+    TEST_SRCDIR=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out.runfiles \
+    TEST_TARGET=//fxos/infrastructure/ssp-syslog/unittest:test_exec.out \
+    TEST_TIMEOUT=300 \
+    TEST_TMPDIR=_tmp/8e3261860aa5fe2ff8bdb5817300e97d \
+    TEST_UNDECLARED_OUTPUTS_ANNOTATIONS=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.outputs_manifest/ANNOTATIONS \
+    TEST_UNDECLARED_OUTPUTS_ANNOTATIONS_DIR=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.outputs_manifest \
+    TEST_UNDECLARED_OUTPUTS_DIR=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.outputs \
+    TEST_UNDECLARED_OUTPUTS_MANIFEST=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.outputs_manifest/MANIFEST \
+    TEST_UNDECLARED_OUTPUTS_ZIP=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.outputs/outputs.zip \
+    TEST_UNUSED_RUNFILES_LOG_FILE=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.unused_runfiles_log \
+    TEST_WARNINGS_OUTPUT_FILE=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.warnings \
+    TEST_WORKSPACE=__main__ \
+    TZ=UTC \
+    XML_OUTPUT_FILE=bazel-out/x86_64-fastbuild/testlogs/fxos/infrastructure/ssp-syslog/unittest/test_exec.out/test.xml \
+  external/bazel_tools/tools/test/test-setup.sh external/bazel_tools/tools/test/collect_coverage.sh fxos/infrastructure/ssp-syslog/unittest/test_exec.out)
+# Configuration: 0bf087c58cdd5bda0e6db674e57d3e49e73bc4b7edcccceb256518d3a520f988
+# Execution platform: @local_config_platform//:host
+Target //fxos/infrastructure/ssp-syslog/unittest:test_exec.out up-to-date:
+  bazel-bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out
+INFO: Elapsed time: 7.637s, Critical Path: 6.04s
+INFO: 32 processes: 8 internal, 23 processwrapper-sandbox, 1 worker.
+INFO: Build completed successfully, 32 total actions
+//fxos/infrastructure/ssp-syslog/unittest:test_exec.out                  PASSED in 0.5s
+
+Executed 1 out of 1 test: 1 test passes.
+WARNING: Ignoring JAVA_HOME, because it must point to a JDK, not a JRE.
+Loading: 
+Loading: 
+Loading: 0 packages loaded
+INFO: Build option --instrumentation_filter has changed, discarding analysis cache.
+Analyzing: target //fxos/infrastructure/ssp-syslog/unittest:test_exec.out (0 packages loaded, 0 targets configured)
+DEBUG: /home/andhondi/Urus/toolchain/host_cpp_x86_64.bzl:109:10: this is build in sysroot :::::::::::::::::::::::::::::::::::::::::::/home/andhondi/Urus/linux/fxos/root/
+INFO: Analyzed target //fxos/infrastructure/ssp-syslog/unittest:test_exec.out (0 packages loaded, 1878 targets configured).
+INFO: Found 1 target...
+[0 / 3] [Prepa] Writing file fxos/infrastructure/ssp-syslog/unittest/test_exec.out/baseline_coverage.dat ... (2 actions, 0 running)
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-death-test.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-death-test.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-port.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-port.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-matchers.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-matchers.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-printers.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-printers.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Compiling fxos/infrastructure/ssp-syslog/ssp_syslog.c', configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -iquote external/bazel_tools -iquote bazel-out/x86_64-fastbuild/bin/external/bazel_tools -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem '-std=c++11' -g -Wall -Wextra -pthread -Wno-error -DTARGET_UNITTEST --coverage -fprofile-arcs -ftest-coverage -I linux/fxos/root/usr/lib64 -I fxos/infrastructure/ssp-syslog -I ut_framework/cpp_tools/unittest/googletest/googletest/include -I fxos/infrastructure/ssp-syslog/unittest -c fxos/infrastructure/ssp-syslog/ssp_syslog.c -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.o)
+# Configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-spec-builders.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-spec-builders.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-matchers.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-matchers.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest_main [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock_main.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -I ut_framework/cpp_tools/unittest/googletest/googlemock/include -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock_main.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-filepath.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-filepath.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-test-part.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-test-part.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-cardinalities.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-cardinalities.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-internal-utils.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock-internal-utils.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Compiling fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog_ut.cpp', configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -iquote external/bazel_tools -iquote bazel-out/x86_64-fastbuild/bin/external/bazel_tools -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem '-std=c++11' -g -Wall -Wextra -pthread -Wno-error -DTARGET_UNITTEST --coverage -fprofile-arcs -ftest-coverage -I linux/fxos/root/usr/lib64 -I fxos/infrastructure/ssp-syslog -I ut_framework/cpp_tools/unittest/googletest/googletest/include -I fxos/infrastructure/ssp-syslog/unittest -c fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog_ut.cpp -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.o)
+# Configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Compiling fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog.c', configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -iquote external/bazel_tools -iquote bazel-out/x86_64-fastbuild/bin/external/bazel_tools -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem '-std=c++11' -g -Wall -Wextra -pthread -Wno-error -DTARGET_UNITTEST --coverage -fprofile-arcs -ftest-coverage -I linux/fxos/root/usr/lib64 -I fxos/infrastructure/ssp-syslog -I ut_framework/cpp_tools/unittest/googletest/googletest/include -I fxos/infrastructure/ssp-syslog/unittest -c fxos/infrastructure/ssp-syslog/unittest/gunit_ssp_syslog.c -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.o)
+# Configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b
+# Execution platform: @local_config_platform//:host
+INFO: From Compiling fxos/infrastructure/ssp-syslog/ssp_syslog.c:
+fxos/infrastructure/ssp-syslog/ssp_syslog.c: In function 'int32_t ssp_logger(char*, char*, char*, char*)':
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:94:100: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_no_prefix_str[] = {system_cmd, "-p", str_log_level, "-t", module_name, msg_buf, NULL};
+                                                                                                    ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:94:100: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:95:94: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_no_module_name[] = {system_cmd, "-p", str_log_level, prefix_str, msg_buf, NULL};
+                                                                                              ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:96:96: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_no_module_name_no_prefix_str[] = {system_cmd, "-p", str_log_level, msg_buf, NULL};
+                                                                                                ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:97:130: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+     char *args_with_module_name_and_prefix_str[] = {system_cmd, "-p", str_log_level, "-t", module_name, prefix_str, msg_buf, NULL};
+                                                                                                                                  ^
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:97:130: warning: ISO C++ forbids converting a string constant to 'char*' [-Wwrite-strings]
+fxos/infrastructure/ssp-syslog/ssp_syslog.c: In function 'void print_log_to_file(char*)':
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:76:35: warning: 'snprintf' output may be truncated before the last format character [-Wformat-truncation=]
+     snprintf(print_cmd, STR_SIZE, "%s %s", time_str, buf);
+                                   ^~~~~~~
+fxos/infrastructure/ssp-syslog/ssp_syslog.c:76:13: note: 'snprintf' output 2 or more bytes (assuming 2049) into a destination of size 2048
+     snprintf(print_cmd, STR_SIZE, "%s %s", time_str, buf);
+     ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-typed-test.cc', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -MD -MF bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.d '-frandom-seed=bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.o' '-DBAZEL_CURRENT_REPOSITORY=""' -iquote . -iquote bazel-out/x86_64-fastbuild/bin -isystem ut_framework/cpp_tools/unittest/googletest/googlemock -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock -isystem ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googlemock/include -isystem ut_framework/cpp_tools/unittest/googletest/googletest -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest -isystem ut_framework/cpp_tools/unittest/googletest/googletest/include -isystem bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/googletest/include -fprofile-arcs -ftest-coverage -lopenosc -isystem -pthread -c ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest-typed-test.cc -o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+INFO: From Compiling ut_framework/cpp_tools/unittest/googletest/googlemock/src/gmock_main.cc:
+g++: warning: ut_framework/cpp_tools/unittest/googletest/googlemock/include: linker input file unused because linking not done
+[19 / 28] Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc; 1s processwrapper-sandbox ... (7 actions, 6 running)
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest_main [action 'Linking ut_framework/cpp_tools/unittest/googletest/libgtest_main.a', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/ar rcsD bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest_main.a bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest_main/gmock_main.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+[25 / 28] Compiling ut_framework/cpp_tools/unittest/googletest/googletest/src/gtest.cc; 2s processwrapper-sandbox
+[26 / 28] [Prepa] Linking ut_framework/cpp_tools/unittest/googletest/libgtest.a
+SUBCOMMAND: # //ut_framework/cpp_tools/unittest/googletest:gtest [action 'Linking ut_framework/cpp_tools/unittest/googletest/libgtest.a', configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/ar rcsD bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest.a bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-cardinalities.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-internal-utils.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-matchers.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock-spec-builders.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gmock.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-death-test.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-filepath.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-matchers.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-port.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-printers.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-test-part.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest-typed-test.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/_objs/gtest/gtest.o)
+# Configuration: 35a43828ab6baa72f8b1340cb8cd0e6a09a509ccef087ef1b91fd6cc5aeb4d41
+# Execution platform: @local_config_platform//:host
+SUBCOMMAND: # //fxos/infrastructure/ssp-syslog/unittest:test_exec.out [action 'Linking fxos/infrastructure/ssp-syslog/unittest/test_exec.out', configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b, execution platform: @local_config_platform//:host]
+(cd /home/andhondi/Urus/3134415da4db707a158cc8bc8f9ae70b/execroot/__main__ && \
+  exec env - \
+    PATH=/home/andhondi/.cache/bazelisk/downloads/bazelbuild/bazel-6.4.0-linux-x86_64/bin:/auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2019.06/perl-5.8.8/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/auto/nbv_proj/share/tools/apache-ant-1.7.1/bin:/auto/nbv_proj/share/tools/jdk1.6.0_07/bin:/usr/cisco/bin:/usr/cisco/packages/cdets/current/bin:/home/andhondi/Urus \
+    PWD=/proc/self/cwd \
+  /usr/bin/g++ -o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog.o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/gunit_ssp_syslog_ut.o bazel-out/x86_64-fastbuild/bin/fxos/infrastructure/ssp-syslog/unittest/_objs/test_exec.out/ssp_syslog.o bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest_main.a bazel-out/x86_64-fastbuild/bin/ut_framework/cpp_tools/unittest/googletest/libgtest.a -lgcov -pthread -Wl,-S --coverage -lstdc++)
+# Configuration: b4edada194bcc8ea6db33475104d7fbe5acb68de5346f78f309c50105418931b
+# Execution platform: @local_config_platform//:host
+Target //fxos/infrastructure/ssp-syslog/unittest:test_exec.out up-to-date:
+  bazel-bin/fxos/infrastructure/ssp-syslog/unittest/test_exec.out
+INFO: Elapsed time: 5.582s, Critical Path: 4.71s
+INFO: 22 processes: 2 internal, 20 processwrapper-sandbox.
+INFO: Build completed successfully, 22 total actions
+INFO: Running command line: external/bazel_tools/tools/test/test-setup.sh external/bazel_tools/tools/test/collect_coverage.sh fxos/infrastructure/ssp-syslog/unittest/test_exec.out
+exec ${PAGER:-/usr/bin/less} "$0" || exit 1
+Executing tests from //fxos/infrastructure/ssp-syslog/unittest:test_exec.out
+-----------------------------------------------------------------------------
+Running main() from gmock_main.cc
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from SSPSyslogTestGroup
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_INVALID
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_INVALID (0 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_DEBUG
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_DEBUG (8 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_INFO
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_INFO (7 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_NOTICE
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_NOTICE (7 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_WARNING
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_WARNING (7 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_ERR
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_ERR (7 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_CRIT
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_CRIT (7 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_ALERT
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_ALERT (7 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_LOG_EMERG
+[       OK ] SSPSyslogTestGroup.SSPSyslog_LOG_EMERG (6 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_NULL_APP_NAME
+[       OK ] SSPSyslogTestGroup.SSPSyslog_NULL_APP_NAME (9 ms)
+[ RUN      ] SSPSyslogTestGroup.SSPSyslog_EMPTY_PREFIX
+[       OK ] SSPSyslogTestGroup.SSPSyslog_EMPTY_PREFIX (6 ms)
+[----------] 11 tests from SSPSyslogTestGroup (73 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 1 test suite ran. (73 ms total)
+[  PASSED  ] 11 tests.
+GCov does not exist at the given path: ''
+Mar 18, 2024 10:39:53 AM com.google.devtools.coverageoutputgenerator.Main getTracefiles
+INFO: No lcov file found.
+Mar 18, 2024 10:39:53 AM com.google.devtools.coverageoutputgenerator.Main getGcovInfoFiles
+INFO: No gcov info file found.
+Mar 18, 2024 10:39:53 AM com.google.devtools.coverageoutputgenerator.Main getGcovJsonInfoFiles
+INFO: No gcov json file found.
+Mar 18, 2024 10:39:53 AM com.google.devtools.coverageoutputgenerator.Main getProfdataFileOrNull
+INFO: No .profdata file found.
+Mar 18, 2024 10:39:53 AM com.google.devtools.coverageoutputgenerator.Main runWithArgs
+WARNING: There was no coverage found.

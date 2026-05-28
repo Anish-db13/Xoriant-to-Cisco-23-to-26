@@ -1,0 +1,704 @@
+IMPORTANT STEPS ----- 
+
+admin
+Admin123
+
+<REDACTED_PASSWORD>
+<REDACTED_PASSWORD>
+
+CSCwo32939 ---- FXOS missing files
+CSCwj15885 ---- IMS
+CSCwm78463 ---- LINA
+
+
+/auto/tftp-sjc-users1/gloganat/
+
+ssh kmuchand@10.196.153.116
+Karnam123
+ssh kmuchand@b18-vms-vm17
+ssh susmamil@10.196.154.173
+susmitha@123
+
+find / -type f | sort > /tmp/files-list.txt
+
+_____ TPK Device _____
+https://cicd.cisco.com/cim#/testbed/view/68b93b6b7224c242581bd241
+ssh vppuser@172.29.177.161 -p 2008 
+scp <> pxe@171.69.249.8:/tftpboot/
+
+_____ WA Device ______
+ssh vppuser@10.29.75.249 -p 2006
+scp <> pxe@171.69.249.8:/tftpboot
+
+_____ WM Device _____
+ssh vppuser@10.76.1.40 -p 2031
+scp <> pxe@10.225.97.93:/tftpboot
+
+_____ ARM Device _____
+ssh vppuser@10.126.1.138 -p 2015
+scp <> scp@10.76.23.12:/tftpboot
+
+cd tools
+TPK --
+./repackage.py -r ../Cisco_FTD_SSP_FP3K_Upgrade-10.0.0-1089.sh.DEV.tar -x ../image/fp3k/fxos-k8-fp3k-lfbff.82.18.0.313l.SSA -a tpkftd -v 10.0.0-1089 
+
+./repackage.py -r ../cisco-asa-fp3k.99.25.0.78.SSA -x ../fxos-k8-fp3k-lfbff.82.19.0.95i.SSA -a tpkasa -v 99.25.0.78
+ 
+ARSENAL - 200
+
+./repackage.py -r Cisco_Secure_FW_TD_200-10.0.0-75.ARSENAL_10_0_0.sh.DEV.tar -x ../image/csf200/fxos-k8-csf200-lfbff.82.18.0.317l.SSA -a arsenalftd
+ 
+ARM --
+./repackage.py -r ../cisco-asa-csf1200.99.22.0.234.SSA -x ../fxos-k8-csf1200-lfbff.82.16.25.64l.SSA -a victoriaasa -v 99.22.0.234
+
+./repackage.py -r ../Cisco_Secure_FW_TD_1200-10.0.0-1240.sh.DEV.tar -x ../fxos-k8-csf1200-lfbff.82.18.28.27i.SSA -a victoriaftd -v 10.0.0-1240
+
+WM --
+./repackage.py -r ../APP_FTD/cisco-ftd-fp1k.7.7.0-1258.SSB -x ../fxos-k8-fp1k-lfbff.82.16.25.841.SSB -a wmftd -v 7.7.0-1258
+
+./repackage.py -r ../APP_FTD/cisco-asa-fp1k.99.22.0.242.SSA -x ../APP_FTD/fxos-k8-fp1k-lfbff.82.16.25.77i.SSA -a wmasa -v 99.22.0.242
+
+
+WA --
+./repackage.py -r ../cisco-asa-fp4200.99.22.0.242.SSA -x ../fxos-k8-fp4200-lfbff.82.16.25.77i.SSA -a waasa -v 99.22.0.242
+
+./repackage.py -r ../Cisco_Secure_FW_TD_4200-7.6.0-1535.sh.DEV.tar -x ../fxos-k8-fp4200-lfbff.82.16.25.91i.SSA -a waftd -v 7.7.0-1258
+
+
+
+Steps:
+Platform Precommit Test:
+
+In yodo if not having named storage
+mkdir /storage/andhondi/
+
+scp <> yoda:/storage/andhondi/
+
+ssh yoda.cisco.com
+pass:<ur_cisco_pwd>
+
+cd /auto/rtp-asa/bin
+
+Two Commands - 
+
+./pc_submit.py -testbed WA4215 -bundle /storage/andhondi/cisco-asa-csf200.99.24.1.22.SSA -notes 'TEST - Connecting to FXOS from ASA fails with the error' -cdets CSCwq17974
+
+./pc_submit.py -testbed WMB -bundle /storage/andhondi/cisco-asa-csf200.99.24.1.22.SSA -notes 'TEST - Connecting to FXOS from ASA fails with the error' -cdets CSCwq17974
+
+./pc_submit.py -testbed TPA -bundle /storage/andhondi/Cisco_FTD_SSP_FP3K_Upgrade-10.5.0.0-1160.sh.DEV.tar -fmc /mnt/netboot/ims/Development/10.5.0.0-1160/virtual-appliance/VMWARE -notes 'TPK - Prebuilt Fxmgr' -cdets CSCws32474
+
+./pc_submit.py -testbed CSF1220 -bundle /storage/andhondi/cisco-asa-csf1200. -notes '82.19.0.90 Image' -cdets CSCws41389
+
+./pc_submit.py -testbed TPA -bundle /storage/andhondi/cisco-asa-fp3k. -notes '82.19.0.90 Image' -cdets CSCwq85826
+
+./pc_submit.py -testbed CSF1220 -bundle /storage/andhondi/Cisco_Secure_FW_TD_1200-10.0.0-1240.sh.DEV.tar -fmc /mnt/netboot/ims/Development/10.0.0-1240/virtual-appliance/VMWARE -notes 'ARM - Remote - RBE' -cdets CSCwq85826
+
+./pc_submit.py -testbed CSF220 -bundle /storage/andhondi/Cisco_Secure_FW_TD_200-10.0.0-97.ARSENAL_10_0_0.sh.DEV.tar -fmc /mnt/netboot/ims/Development/10.0.0-1097/virtual-appliance/VMWARE -notes 'Arsenal Issue Mainline Testing' -cdets CSCwp92828
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+IF SUBMITTING TO WA, YOU MUST USE AN IMAGE >= 7.4.0-1495, 99.20.0.133, 92.14.0.210
+ OTHERWISE INSTALL WILL FAIL
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+****************************************
+KNOWN IMAGE ISSUES
+****************************************
+########################################
+Running with these parameters:
+        Testbed: CSF220
+        Bundle: /storage/andhondi/Cisco_Secure_FW_TD_200-10.0.0-97.ARSENAL_10_0_0.sh.DEV.tar
+        FMC: /mnt/netboot/ims/Development/10.0.0-1097/virtual-appliance/VMWARE
+        Notes: Arsenal Issue Mainline Testing
+        Cdets: CSCwp67476
+        User: andhondi
+        MI: 0
+########################################
+Project to use: 68112d7458c673afabdd95d0
+Lets verify the bundle is reachable...found...continue
+Bundle is of type FTD...Fmc directory required...lets verify...found...continue
+########################################
+All set...lets kick off the pipeline
+You can follow along here:  https://cicd.cisco.com/cim#/project/view/68112d7458c673afabdd95d0/0
+########################################
+
+ref: https://confluence-eng-rtp2.cisco.com/conf/pages/viewpage.action?pageId=328830005
+./pc_submit.py -testbed <testbed> -bundle <bundle> -fmc <fmc directory> -notes <notes: freeform shown on pipeline> -cdets <cdets to update: required>
+-testbed
+	one of KPB | KPC | TPA | TPB | WMB | WA4215 | CSF1220 | CSF1260 | CSF6160 | CSF220
+	needs to match the bundle type being tested
+or can try from Directly  GUI : https://cicd-sjc.cisco.com/cim#/project/view/6094289695e7f220657a8319/0
+
+
+download image tftp://pxe@10.225.97.93:/cisco-ftd-fp1k.7.6.0-5.SSB
+
+download image scp://scp@10.76.23.12:/tftpboot/Cisco_Secure_FW_TD_1200-7.7.0-1258.sh.DEV.tar
+
+download image scp://pxe@10.225.97.93:/tftpboot/cisco-asa-fp1k.99.24.0.169.SSB
+
+download image scp://pxe@171.69.249.8:/tftpboot/Cisco_Secure_FW_TD_4200-10.5.0.0-1480.sh.DEV.tar
+
+download image scp://andhondi@10.196.153.66:/home/andhondi/Source/Thanos/fxos-k9.92.17.25.7.SSB
+
+
+sysopt sam 1001 on
+set out-of-band static ip 172.16.0.50 netmask 255.255.255.0 gw 172.16.0.254
+commit-buffer
+show detail
+
+cd /var/sysmgr/sam_logs/
+root@SJC-CCC02-4245-3-failed:/var/sysmgr/sam_logs# sam_process_state.sh
+
+scope system 
+set deploymode container 
+
+
+			ADDRESS: 172.16.0.50
+            NETMASK: 255.255.255.0
+            GATEWAY: 172.16.0.254
+			
+top
+scope fabric-interconnect a
+  ADDRESS: 172.16.0.50
+             NETMASK: 255.255.255.0
+             GATEWAY: 172.16.0.254
+              SERVER: 171.69.249.8
+IMAGE: Cisco_FTD_SSP_FP3
+
+
+ADDRESS: 172.16.0.50
+NETMASK: 255.255.255.0
+GATEWAY: 172.16.0.254
+SERVER: 172.29.185.101
+
+sysopt sam 1001 on
+set out-of-band static ip 172.16.0.50 netmask 255.255.255.0 gw 172.16.0.254
+commit-buffer
+show detail
+
+Fire Power:
+    ID: A
+    Product Name: Cisco FPR 3105
+    PID: FPR-3105
+    VID: V01
+    Vendor: Cisco Systems, Inc.
+    Serial (SN): FJC26391F5A
+    OOB IP Addr: 172.16.0.50
+    OOB Netmask: 255.255.255.0
+    OOB Gateway: 172.16.0.254
+    OOB Gateway Use DataPort: No
+    OOB Boot Proto: Static
+    OOB IPv6 Address: ::
+    Prefix: 64
+    OOB IPv6 Gateway: ::
+    OOB IPv6 Gateway Use DataPort: Yes
+    IPv6 Boot Proto: DHCP
+    DHCPD Admin State: DHCP Server Disabled
+    Operability: Operable
+    Thermal Status: N/A
+    Current Task 1:
+    Current Task 2:
+    Current Task 3:
+    Current Task 4:
+    Current Task 5:
+
+
+top
+
+firepower-3140# connect local-mgmt
+firepower-3140(local-mgmt)# format everything
+
+firepower-3140# connect ftd
+System initialization in progress.  Please stand by.
+You must configure the network to continue.
+Configure at least one of IPv4 or IPv6 unless managing via data interfaces.
+Do you want to configure IPv4? (y/n) [y]: y
+Do you want to configure IPv6? (y/n) [n]: n
+getNetworkElement: _get failed ? code = 500, message = Internal Server Error
+Configure IPv4 via DHCP or manually? (dhcp/manual) [manual]: manual
+Enter an IPv4 address for the management interface [172.16.0.50]: 172.16.0.50
+Enter an IPv4 netmask for the management interface [255.255.255.0]: 255.255.255.0
+Enter the IPv4 default gateway for the management interface [172.16.0.254]: 172.16.0.254
+Enter a fully qualified hostname for this system [firepower-3140]: 	SJC-RR11-3130-1
+Enter a comma-separated list of DNS servers or 'none' [208.67.222.222,208.67.220.220]: 10.83.61.31
+Enter a comma-separated list of search domains or 'none' []: cisco.com
+.
+.
+Manage the device locally? (yes/no) [yes]: yes
+.
+.
+>exit
+
+show version detail
+
+scope ssa
+show app-instance detail
+
+method = post 
+url = https://u51c12p14-vrouter.cisco.com:17430/platform/api/login |
+headers = {'USERNAME': 'admin', 'PASSWORD': '<REDACTED_PASSWORD>', 'TOKEN': '', 'Accept': 'application/json', 'Content-Type': 'application/json', 'FTD-ONBOX': 'true'} |
+payload original = None 
+payload in string = 
+
+scope monitoring
+scope sysdebug
+scope mgmt-logging
+show
+set module …
+set all …
+save
+commit-buffer
+
+
+pwd
+/opt/cisco/platform/logs/sysmgr/sam_logs
+root@U07-FPR-3110-06:sam_logs# tail -n 50 httpd.log 
+
+{
+    "error-code": "544",
+    "error-description": "Authentication failed",
+    "error-nr": "unidentified-fail"
+* STATE: PERFORMING => DONE handle 0x5576768e4440; line 2464 (connection #0)
+* multi_done: status: 0 prem: 0 done: 0
+* Connection #0 to host 127.0.0.1 left intact
+}root@U12-FPR-3105-02:sam_logs# 
+
+curl -v -k -X POST -H "Accept:application/json" -H "Content-Type:application/json" -H "USERNAME:admin" -H "PASSWORD:<REDACTED_PASSWORD>" -H "TOKEN:" -H "FTD-ONBOX:true" https://127.0.0.1:443/platform/api/login
+
+
+
+
+################ Make Image Loading Logs ################
+
+firepower-3110# show version
+  Version: 82.18(0.184i)
+  Startup-Vers: 82.18(0.184i)
+firepower-3110# show version detail
+  Version: 7.7.0-1655
+  Startup-Vers:
+MANAGER:
+    Boot Loader:
+        Firmware-Vers: 1.7.4
+        Rommon-Vers: 1.3.05
+        Fpga-Vers: 0.22.00
+        Fpga-Golden-Vers: 0.21.00
+        NpuFpga-Vers: 2048.2.00
+        TamFpga-Vers: 2.6.d
+        Power-Sequencer-Vers: 1.9
+        Firmware-Status: OK
+        SSD-Fw-Vers: 954300T0
+        SSD2-Fw-Vers: Unknown
+        NicFw-Vers: 8.59.16.0
+        Upgrade Status: Ok
+        Epm-Fpga-Version: 1.10.0
+        Epm-Model: FPR-X-NM-8X10G
+    System:
+        Running-Vers: 82.18(0.184i)
+        Platform-Vers: 82.17.0.303i
+        Package-Vers: 7.7.0-1655
+        Startup-Vers: 82.18(0.184i)
+    NPU:
+        Running-Vers:
+        Platform-Vers:
+        Package-Vers:
+        Startup-Vers:
+    Service Manager:
+        Running-Vers: 82.18(0.184i)
+        Platform-Vers: 82.17.0.303i
+        Package-Vers:
+        Startup-Vers: 82.18(0.184i)
+firepower-3110#
+firepower-3110# scope system
+firepower-3110 /system # show de
+detail             dev-reg-bootstrap
+firepower-3110 /system # show detail
+
+Systems:
+    Name: firepower-3110
+    Mode: Stand Alone
+    System IP Address: 192.168.45.45
+    System IPv6 Address: ::
+    System Owner:
+    System Site:
+    Deploy Mode: Container
+    Description for System:
+firepower-3110 /system # scope security
+firepower-3110 /security # create local
+local-user  locale
+firepower-3110 /security # create local-user maketemp
+firepower-3110 /security/local-user* # set password
+Enter a password:
+Confirm the password:
+firepower-3110 /security/local-user* # commit-buffer
+firepower-3110 /security/local-user # show detail
+Local User maketemp:
+    First Name:
+    Last Name:
+    Email:
+    Phone:
+    Expiration: Never
+    Password: ****
+    User lock status: Not Locked
+    Account status: Active
+    Max Failed Logins: 0
+    Pwd Exp Date: Never
+    Change password at next login: No
+    User Roles:
+        Name: read-only
+    User SSH public key:
+firepower-3110 /security/local-user # set account-status inactive
+firepower-3110 /security/local-user* # commit-buffer
+firepower-3110 /security/local-user # show detail
+Local User maketemp:
+    First Name:
+    Last Name:
+    Email:
+    Phone:
+    Expiration: Never
+    Password: ****
+    User lock status: Not Locked
+    Account status: Inactive
+    Max Failed Logins: 0
+    Pwd Exp Date: Never
+    Change password at next login: No
+    User Roles:
+        Name: read-only
+    User SSH public key:
+firepower-3110 /security/local-user # top
+firepower-3110# scope system
+firepower-3110 /system # show detail
+
+Systems:
+    Name: firepower-3110
+    Mode: Stand Alone
+    System IP Address: 172.16.0.50
+    System IPv6 Address: ::
+    System Owner:
+    System Site:
+    Deploy Mode: Container
+    Description for System:
+firepower-3110 /system # top
+firepower-3110# exit
+
+firepower-3110 login: maketemp
+Password:
+Successful login attempts for user 'maketemp' : 1
+firepower-3110 login: maketemp
+Password:
+Last login: Thu Feb 13 06:22:53 UTC 2025 on ttyS0
+firepower-3110 login:
+firepower-3110 login: maketemp
+Password:
+Last login: Thu Feb 13 06:23:10 UTC 2025 on ttyS0
+firepower-3110 login:
+firepower-3110 login: root
+Password:
+Successful login attempts for user 'root' : 1
+root@firepower-3110:~# curl -k -v -X GET -H "Accept:application/json" -H "Content-Tyope:application/json" -H "FMC:TRUE" http://127.0.0.1:5985/platform/api/sys/user/local/bazeltemp
+Note: Unnecessary use of -X or --request, GET is already inferred.
+*   Trying 127.0.0.1:5985...
+* Connected to 127.0.0.1 (127.0.0.1) port 5985 (#0)
+> GET /platform/api/sys/user/local/maketemp HTTP/1.1
+> Host: 127.0.0.1:5985
+> User-Agent: curl/7.82.0
+> Accept:application/json
+> Content-Tyope:application/json
+> FMC:TRUE
+>
+* Mark bundle as not supporting multiuse
+< HTTP/1.1 200 OK
+< Date: Thu, 13 Feb 2025 13:23:23 GMT
+< Server: Apache
+< X-Frame-Options: SAMEORIGIN
+< Strict-Transport-Security: max-age=63072000; includeSubdomains; preload
+< Cache-Control: no-cache, no-store
+< Pragma: no-cache
+< X-Content-Type-Options: nosniff
+< Transfer-Encoding: chunked
+< Content-Type: application/json; charset=utf-8
+<
+{
+    "aaaUser": [
+        {
+            "aaaSshAuth": {
+                "data": "",
+                "oldStrType": "none",
+                "rn": "sshauth",
+                "strType": "none",
+                "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/maketemp/sshkey"
+            },
+            "aaaUserData": [
+                {
+                    "descr": "",
+                    "name": "",
+                    "pwdChangeCount": "1",
+                    "pwdChangeIntervalBegin": "2025-02-13T06:22:05.000",
+                    "pwdChangedDate": "2025-02-13T06:22:05.000",
+                    "pwdHistory": "$6$z8eEcT$niUkW/Orx7wLnlb8.sna4MQ1QWvZ7sPIdjRhb7UAHlJwZ6HfAXx5XgjrZrZw4pGrvTynGirhJVFKR3mgT0SZy.",
+                    "rn": "user-data",
+                    "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/maketemp/user-data"
+                }
+            ],
+            "aaaUserRole": [
+                {
+                    "configState": "ok",
+                    "configStatusMessage": "",
+                    "descr": "",
+                    "name": "read-only",
+                    "rn": "role-read-only",
+                    "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/maketemp/role/read-only"
+                }
+            ],
+            "accountStatus": "inactive",
+            "clearLockStatus": "no",
+            "clearPwdHistory": "no",
+            "configState": "ok",
+            "configStatusMessage": "",
+            "descr": "",
+            "dn": "sys/user/local/maketemp",
+            "email": "",
+            "expiration": "never",
+            "expires": "no",
+            "firstName": "",
+            "forcePwdChange": "no",
+            "lastName": "",
+            "maxFailedLogins": "0",
+            "name": "maketemp",
+            "phone": "",
+            "priv": "read-only",
+            "pwd": "",
+            "pwdExpDate": "never",
+            "pwdReset": "no",
+            "pwdSet": "yes",
+            "uid": "1000",
+            "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/maketemp"
+        }
+    ]
+* Connection #0 to host 127.0.0.1 left intact
+}root@firepower-3110:~# curl -k -v -X POST -H "Accept:application/json" -H "Content-Tyope:application/json" -H "FMC:TRUE" -H"USERNAME:bazeltemp" -H "PASSWORD:<REDACTED_PASSWORD>" http://127.0.0.1:5985/platform/api/login
+*   Trying 127.0.0.1:5985...
+* Connected to 127.0.0.1 (127.0.0.1) port 5985 (#0)
+> POST /platform/api/login HTTP/1.1
+> Host: 127.0.0.1:5985
+> User-Agent: curl/7.82.0
+> Accept:application/json
+> Content-Tyope:application/json
+> FMC:TRUE
+> USERNAME:maketemp
+> PASSWORD:<REDACTED_PASSWORD>
+>
+* Mark bundle as not supporting multiuse
+< HTTP/1.1 401 Unauthorized
+< Date: Thu, 13 Feb 2025 13:24:24 GMT
+< Server: Apache
+< X-Frame-Options: SAMEORIGIN
+< Strict-Transport-Security: max-age=63072000; includeSubdomains; preload
+< Cache-Control: no-cache, no-store
+< Pragma: no-cache
+< X-Content-Type-Options: nosniff
+< Transfer-Encoding: chunked
+< Content-Type: application/json; charset=utf-8
+<
+{
+    "error-code": "544",
+    "error-description": "Authentication failed",
+    "error-nr": "unidentified-fail"
+* Connection #0 to host 127.0.0.1 left intact
+}root@firepower-3110:~#
+
+
+################ Bazel Image Loading Logs ################
+
+
+firepower-3110# show version
+  Version: 82.18.0.183i
+  Startup-Vers: 82.18(0.183i)
+firepower-3110# show version detail
+  Version: 7.7.0-1658
+  Startup-Vers: 7.7.0-1658
+MANAGER:
+    Boot Loader:
+        Firmware-Vers: 1.7.4
+        Rommon-Vers: 1.3.05
+        Fpga-Vers: 0.22.00
+        Fpga-Golden-Vers: 0.21.00
+        NpuFpga-Vers: 2048.2.00
+        TamFpga-Vers: 2.6.d
+        Power-Sequencer-Vers: 1.9
+        Firmware-Status: OK
+        SSD-Fw-Vers: 954300T0
+        SSD2-Fw-Vers: Unknown
+        NicFw-Vers: 8.59.16.0
+        Upgrade Status: Ok
+        Epm-Fpga-Version: 1.10.0
+        Epm-Model: FPR-X-NM-8X10G
+    System:
+        Running-Vers: 82.18.0.183i
+        Platform-Vers: 82.17.0.304i
+        Package-Vers: 7.7.0-1658
+        Startup-Vers: 82.18(0.183i)
+    NPU:
+        Running-Vers:
+        Platform-Vers:
+        Package-Vers:
+        Startup-Vers:
+    Service Manager:
+        Running-Vers: 82.18(0.183i)
+        Platform-Vers: 82.17.0.304i
+        Package-Vers: 7.7.0-1658
+        Startup-Vers: 82.18(0.183i)
+firepower-3110#
+firepower-3110#
+firepower-3110# scope system
+firepower-3110 /system # show detail
+
+Systems:
+    Name: firepower-3110
+    Mode: Stand Alone
+    System IP Address: 172.16.0.50
+    System IPv6 Address: ::
+    System Owner:
+    System Site:
+    Deploy Mode: Container
+    Description for System:
+firepower-3110 /system # scope security
+firepower-3110 /security # scope local-user antemp
+firepower-3110 /security/local-user # set account-status inactive
+firepower-3110 /security/local-user* # commit-buffer
+firepower-3110 /security/local-user # show detail
+Local User antemp:
+    First Name:
+    Last Name:
+    Email:
+    Phone:
+    Expiration: Never
+    Password: ****
+    User lock status: Not Locked
+    Account status: Inactive
+    Max Failed Logins: 0
+    Pwd Exp Date: Never
+    Change password at next login: No
+    User Roles:
+        Name: read-only
+    User SSH public key:
+firepower-3110 /security/local-user # top
+firepower-3110# exit
+
+firepower-3110 login: antemp
+Password:
+Successful login attempts for user 'antemp' : 1
+
+firepower-3110 login: antemp
+Password:
+Last login: Wed Feb 12 17:44:21 UTC 2025 on ttyS0
+firepower-3110 login: root
+Password:
+Successful login attempts for user 'root' : 1
+root@firepower-3110:~# curl -k -v -X GET -H "Accept:application/json" -H "Content-Tyope:application/json" -H "FMC:TRUE" http://127.0.0.1:5985/platform/api/sys/user/local/bazeltemp
+Note: Unnecessary use of -X or --request, GET is already inferred.
+*   Trying 127.0.0.1:5985...
+* Connected to 127.0.0.1 (127.0.0.1) port 5985 (#0)
+> GET /platform/api/sys/user/local/bazeltemp HTTP/1.1
+> Host: 127.0.0.1:5985
+> User-Agent: curl/7.82.0
+> Accept:application/json
+> Content-Tyope:application/json
+> FMC:TRUE
+>
+* Mark bundle as not supporting multiuse
+< HTTP/1.1 200 OK
+< Date: Thu, 13 Feb 2025 14:09:58 GMT
+< Server: Apache
+< X-Frame-Options: SAMEORIGIN
+< Strict-Transport-Security: max-age=63072000; includeSubdomains; preload
+< Cache-Control: no-cache, no-store
+< Pragma: no-cache
+< X-Content-Type-Options: nosniff
+< Transfer-Encoding: chunked
+< Content-Type: application/json; charset=utf-8
+<
+{
+    "aaaUser": [
+        {
+            "aaaSshAuth": {
+                "data": "",
+                "oldStrType": "none",
+                "rn": "sshauth",
+                "strType": "none",
+                "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/bazeltemp/sshkey"
+            },
+            "aaaUserData": [
+                {
+                    "descr": "",
+                    "name": "",
+                    "pwdChangeCount": "1",
+                    "pwdChangeIntervalBegin": "2025-02-13T14:08:19.000",
+                    "pwdChangedDate": "2025-02-13T14:08:19.000",
+                    "pwdHistory": "$6$E2Eqeu$tLQoiml0V03s036oLeSR.yHuVFL6YnWMmzWpXyrkqD1fP6Y8Uang1urvBqEP9P9T4G/RxAWpArLrpVDd3CoG00",
+                    "rn": "user-data",
+                    "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/bazeltemp/user-data"
+                }
+            ],
+            "aaaUserRole": [
+                {
+                    "configState": "ok",
+                    "configStatusMessage": "",
+                    "descr": "",
+                    "name": "read-only",
+                    "rn": "role-read-only",
+                    "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/bazeltemp/role/read-only"
+                }
+            ],
+            "accountStatus": "inactive",
+            "clearLockStatus": "no",
+            "clearPwdHistory": "no",
+            "configState": "ok",
+            "configStatusMessage": "",
+            "descr": "",
+            "dn": "sys/user/local/bazeltemp",
+            "email": "",
+            "expiration": "never",
+            "expires": "no",
+            "firstName": "",
+            "forcePwdChange": "no",
+            "lastName": "",
+            "maxFailedLogins": "0",
+            "name": "bazeltemp",
+            "phone": "",
+            "priv": "read-only",
+            "pwd": "",
+            "pwdExpDate": "never",
+            "pwdReset": "no",
+            "pwdSet": "yes",
+            "uid": "1000",
+            "urllink": "http://127.0.0.1:5985/platform/api/sys/user/local/bazeltemp"
+        }
+    ]
+* Connection #0 to host 127.0.0.1 left intact
+}root@firepower-3110:~# curl -k -v -X POST -H "Accept:application/json" -H "Content-Tyope:application/json" -H "FMC:TRUE" -H"USERNAME:bazeltemp" -H "PASSWORD:<REDACTED_PASSWORD>" http://127.0.0.1:5985/platform/api/login
+*   Trying 127.0.0.1:5985...
+* Connected to 127.0.0.1 (127.0.0.1) port 5985 (#0)
+> POST /platform/api/login HTTP/1.1
+> Host: 127.0.0.1:5985
+> User-Agent: curl/7.82.0
+> Accept:application/json
+> Content-Tyope:application/json
+> FMC:TRUE
+> USERNAME:bazeltemp
+> PASSWORD:<REDACTED_PASSWORD>
+>
+* Mark bundle as not supporting multiuse
+< HTTP/1.1 200 OK
+< Date: Thu, 13 Feb 2025 14:10:21 GMT
+< Server: Apache
+< Set-Cookie: SSA_T2=<REDACTED_SESSION_TOKEN>; HttpOnly; Path=/platform/api; SameSite=Strict; Secure; Version=1
+< Set-Cookie: SSA_U2=bazeltemp; HttpOnly; Path=/platform/api; SameSite=Strict; Secure; Version=1
+< X-Frame-Options: SAMEORIGIN
+< Strict-Transport-Security: max-age=63072000; includeSubdomains; preload
+< Cache-Control: no-cache, no-store
+< Pragma: no-cache
+< X-Content-Type-Options: nosniff
+< Transfer-Encoding: chunked
+< Content-Type: application/json; charset=utf-8
+<
+{
+    "refreshPeriod": "600",
+    "token": "<REDACTED_SESSION_TOKEN>"
+* Connection #0 to host 127.0.0.1 left intact

@@ -1,0 +1,145 @@
+Python L1 Interview Panel Questions
+
+Python function to find the number of palindromes in a given string. This function will consider each substring and check if it's a palindrome
+
+def count_palindromes_in_string(s):
+    def is_palindrome(sub):
+        return sub == sub[::-1]
+    
+    n = len(s)
+    palindrome_count = 0
+    
+    # Check every possible substring
+    for i in range(n):
+        for j in range(i+1, n+1):
+            if is_palindrome(s[i:j]):
+                palindrome_count += 1
+    
+    return palindrome_count
+
+# Example usage
+input_string = "madam"
+result = count_palindromes_in_string(input_string)
+print(f"Number of palindromes in '{input_string}' is: {result}")
+
+
+Python function that removes all the zeros from an array, shifts the non-zero elements to the front, and moves the zeros to the end
+
+def move_zeros_to_end(arr):
+    # Pointer for the position of non-zero elements
+    non_zero_index = 0
+    
+    # Traverse the array and move non-zero elements to the front
+    for i in range(len(arr)):
+        if arr[i] != 0:
+            arr[non_zero_index] = arr[i]
+            non_zero_index += 1
+
+    # Fill the remaining positions with zeros
+    for i in range(non_zero_index, len(arr)):
+        arr[i] = 0
+    
+    return arr
+
+# Example usage
+input_array = [0, 1, 0, 3, 12, 0, 4]
+result = move_zeros_to_end(input_array)
+print(f"Array after moving zeros to the end: {result}")
+
+
+
+1. Programming (Python/GO) - 10 min
+
+	Can you explain the differences between Python 2 and Python 3, and how you handled migration, if at all?
+		
+		Python 2 vs Python 3: "Python 3 has better Unicode support and more intuitive integer division. In a project, I helped migrate from Python 2 to 3, primarily rewriting code around string handling and division, while testing libraries for compatibility."
+
+	How do you handle memory management in Python, especially when dealing with large datasets or long-running applications?
+	
+		Memory management in Python: "Python uses reference counting and garbage collection to manage memory. I optimize memory in large datasets by using generators, sys.getsizeof(), and by avoiding circular references."
+		
+	Have you used Python in a multi-threaded or multi-process environment? If so, how do you handle concurrency?
+	
+		Concurrency: "Python’s GIL limits true parallelism in threads. I’ve used multiprocessing for CPU-bound tasks and asyncio for I/O-bound operations. In one project, I sped up network requests using asyncio."
+
+2. Linux/OS Internals - 8 min
+
+	Can you walk me through the boot process of a Linux system?
+		
+		Linux boot process: "The Linux boot process starts with the BIOS/UEFI, followed by the bootloader (GRUB), which loads the kernel. The kernel initializes hardware, mounts the root filesystem, and starts the init process, which spawns system services."
+
+	How do you monitor and manage system resources like CPU, memory, and disk on a Linux system?
+	
+		Resource monitoring: "I use tools like top, htop, iostat, vmstat, and sar to monitor CPU, memory, and disk usage. For long-term analysis, I’ve used collectd and Prometheus with Grafana dashboards."
+
+	What are some common performance bottlenecks in Linux and how would you troubleshoot them?
+	
+		Performance bottlenecks: "I/O bottlenecks, CPU saturation, and memory leaks are common. I troubleshoot using tools like perf, strace, and lsof, along with kernel tuning with sysctl."
+
+	Have you worked with kernel modules? Can you explain a situation where you needed to interact with or modify kernel modules?
+
+3. Project Understanding/Exposure - 8 min
+
+	Can you describe one of the most complex projects you've worked on? What were the main challenges, and how did you overcome them?
+	
+		Complex project: "In one project, I built a distributed file storage system. The challenge was to ensure data consistency across multiple nodes while handling network partitions. We used Raft for consensus and implemented a custom load balancer to improve performance."
+
+	How do you manage code quality in large-scale projects with multiple contributors?
+		
+		Code quality: "I maintain code quality using linters, automated tests, and code reviews. For large projects, I emphasize writing modular code, and we use tools like Jenkins for continuous integration and testing."
+
+	Have you worked in a distributed team setup? If so, how did you coordinate and manage dependencies across teams?
+	
+		Distributed team: "I worked with a distributed team across three time zones. We used Agile methodologies and tools like Jira, Slack, and Git to manage tasks and dependencies. Daily standups and retrospectives ensured smooth communication."
+
+	How do you ensure scalability and maintainability in your software projects?
+	
+		Scalability and maintainability: "I focus on decoupling components to enhance scalability and maintainability. We used Docker containers to ensure isolated environments and designed our services to scale horizontally."
+
+4. Linux Systems, Virtualization, Storage, Networking, Infrastructure - 7 min
+
+	Can you explain how you’ve worked with virtualization technologies (e.g., KVM, Docker, VMWare) in past projects?
+	
+		Virtualization technologies: "I’ve used Docker for containerization and KVM for virtual machines. In a recent project, I built a multi-tenant infrastructure using KVM with dynamic provisioning of VMs and storage resources."
+
+	How does Linux manage disk I/O, and how would you troubleshoot I/O bottlenecks in a virtualized environment?
+	
+		Disk I/O management: "Linux manages disk I/O through elevators like cfq or deadline. I’ve used tools like iotop, iostat, and blktrace to troubleshoot I/O bottlenecks. For high-performance storage, I’ve also used SSDs with optimized fio benchmarks."
+
+	Can you discuss a networking-related issue you debugged in a Linux environment?
+	
+		Networking issue: "I encountered a situation where a misconfigured iptables rule blocked inter-pod communication in a Kubernetes cluster. Using tcpdump and netstat, I traced the issue and resolved it by adjusting the network policies."
+
+	Have you worked with any distributed storage systems? How did you ensure data consistency and availability?
+	
+		Distributed storage systems: "I worked with Ceph in a distributed file system setup. We used techniques like replication and erasure coding to ensure data consistency and availability across multiple data centers."
+
+5. Microservices, Distributed Systems - 6 min
+
+	Can you explain the architecture of a microservices-based application you’ve worked on? How did you handle service discovery, load balancing, and scaling?
+	
+		Microservices architecture: "In a microservices project, we used Docker and Kubernetes for container orchestration. We implemented service discovery using Consul and handled load balancing with NGINX. We designed each service to be stateless for easier scaling."
+
+	How do you manage inter-service communication in a distributed system?
+	
+		Inter-service communication: "We used gRPC for efficient, typed communication between services. For event-driven architectures, we used Kafka to handle asynchronous messaging, allowing services to communicate without tight coupling."
+
+	Can you describe a time when you had to debug an issue in a distributed environment? How did you approach it?
+	
+		Debugging distributed systems: "I once faced an issue where inconsistent data was returned from a cache layer. After tracing service logs and using distributed tracing tools like Jaeger, I discovered an issue with cache invalidation logic."
+
+6. Cloud-native Architectures - 4 min
+
+	Have you worked with cloud-native technologies like Kubernetes, Docker, or serverless platforms? Can you describe your experience?
+	
+		Cloud-native technologies: "I have worked with Kubernetes for container orchestration and deployed microservices using Helm. I’ve also worked with AWS Lambda for serverless functions and used AWS S3, RDS, and EC2 for infrastructure."
+
+	How do you design cloud-native applications to ensure they are resilient and scalable?
+	
+		Resilience and scalability: "We designed the system to be stateless, allowing for easy scaling. We used auto-scaling groups in AWS for the compute layer and horizontal pod autoscaling in Kubernetes to automatically adjust resource allocation based on traffic."
+
+7. Analytical and Debugging Skills - 2 min
+
+	Describe a challenging bug you faced recently. How did you identify the root cause and resolve it?
+	
+		Challenging bug: "We faced a race condition in a multi-threaded Python application. I used pdb to trace the code and discovered that the shared resource was not properly locked. We fixed it by adding a mutex, which resolved the issue."
