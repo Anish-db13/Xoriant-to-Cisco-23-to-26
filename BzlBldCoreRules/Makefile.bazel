@@ -1,0 +1,705 @@
+#------------------------------------------------------------------
+# Copyright (c) 2026 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+#################
+#Makefile.bazel for running through bazel way
+#################
+
+.PHONY: all fx_bazel ssp wa smp
+# Default build configurations
+export WORKSPACE
+export BUILD_TYPE ?=dbg
+export FXMGR_BUILD_TYPE ?=.debug
+export XDG_CACHE_HOME ?= ${WORKSPACE}/_bazel
+CONFIG ?=tpk_dbg
+SWTARGET ?=fxos
+CPU ?=x86_64
+WRITE_BAZEL_CACHE ?= 0
+PUT_NGEN_CODE ?= 0
+PREBUILT_PLATFORM ?=
+DISABLE_BAZEL_CACHE ?= 0
+KEYSIGNTYPE ?=DEV
+FXMGR_DUMMY ?=0
+BUILD_SFR_CHROOT ?=0
+SFR_CHROOT ?=
+SWARCH ?=WR64
+DEBUG_ROOTFS ?=
+export BUILD_VERSION ?=
+VERSION ?=
+VERSION_ENABLE ?=0
+TOOLCHAIN_ARCH_PATH ?=x86
+WR_USE_CANDIDATE ?=0
+MI_SUPPORT =no
+export ENABLE_KDUMP ?=1
+verbose ?=basic
+export BUILD_ARM_VIRTUAL ?=0
+export ENABLE_ASAN ?=0
+export ENABLE_VALGRIND ?=0
+export ENABLE_PROFILE ?=0
+export ENABLE_DEBUG_PROFILE ?=1
+PROFILE_ENABLE_ANALYZE ?=0
+
+# Checking git value
+ISGIT = $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
+export ISGIT := $(ISGIT)
+$(info ISGIT Value ------------------- $(ISGIT))
+
+BUILD_SSP_JAIL ?=0
+BUILD_WPK_SIM ?=0
+COVERAGE ?= 0
+COV_BUILD ?= 0
+GEN_INTDIR ?= 0
+VERSION_HEADER_UPDATE ?= 1
+EVENT_CONDITION = --execution_log_sort=false
+$(info WORKSPACE $(WORKSPACE))
+export NETRC:=${WORKSPACE}/.netrc
+
+# Determine BUILD_VERSION
+ifeq ($(strip $(BUILD_VERSION)),)
+BUILD_VERSION=$(shell cat ${current_dir}/latest_build_info.txt | grep LATEST_BUILD_VERSION | awk -F"=" '{ printf "%s%s", $$2,"l" }')
+else
+VERSION_ENABLE=1
+endif
+
+# Verbose flags setting
+ifeq ($(verbose),basic)
+  verbose_flags = --subcommands
+else ifeq ($(verbose),full)
+  verbose_flags = --subcommands --sandbox_debug --verbose_failures
+else
+  verbose_flags =
+endif
+
+# Release configuration
+ifeq ($(RELEASE),1)
+FXMGR_BUILD_TYPE =.release
+BUILD_TYPE =release
+endif
+
+# ASan/Valgrind guard — never combine with release builds
+ifeq ($(ENABLE_ASAN),1)
+ifeq ($(RELEASE),1)
+$(error ENABLE_ASAN=1 cannot be combined with RELEASE=1)
+endif
+endif
+ifeq ($(ENABLE_VALGRIND),1)
+ifeq ($(RELEASE),1)
+$(error ENABLE_VALGRIND=1 cannot be combined with RELEASE=1)
+endif
+endif
+
+# LINUX_VARIANT determination
+ifeq ($(LINUX_VARIANT),dev)
+   override LINUX_VARIANT = -dev
+   BUILD_TYPE =dev
+else
+   ifneq ($(LINUX_VARIANT),-dev)
+       override LINUX_VARIANT=
+   endif
+endif
+
+# Platform specific rules
+ifneq ($(MAKECMDGOALS),clean)
+ifeq ($(PLATFORM),fxplatform)
+ifeq ($(BUILD_FP4200),1)
+MI_SUPPORT=yes
+PLATFORM_STRING=fp4200
+PREBUILT_PLATFORM=FP4K
+all: wa
+else ifeq ($(BUILD_FP3K),1)
+MI_SUPPORT=yes
+PLATFORM_STRING=fp3100
+PREBUILT_PLATFORM=FP3K
+all: tpk
+else ifeq ($(BUILD_FP1K),1)
+PLATFORM_STRING=fp2100
+PREBUILT_PLATFORM=FP1K
+all: wm
+else ifeq ($(BUILD_CSF6100),1)
+MI_SUPPORT=yes
+PLATFORM_STRING=csf6100
+PREBUILT_PLATFORM=WPK
+all: wpk
+else ifeq ($(BUILD_CSF1200),1)
+FXMGR_BUILD_TYPE =.debug-arm
+CPU =aarch64
+SWTARGET =arm
+SWARCH =WRARM64
+TOOLCHAIN_ARCH_PATH =arm
+PLATFORM_STRING=csf1200
+PREBUILT_PLATFORM=ARM
+all: arm
+else ifeq ($(BUILD_CSF200),1)
+FXMGR_BUILD_TYPE =.debug-arm
+CPU =aarch64
+SWTARGET =arm
+SWARCH =WRARM64
+TOOLCHAIN_ARCH_PATH =arm
+PLATFORM_STRING=csf200
+ENABLE_KDUMP=0
+PREBUILT_PLATFORM=ARSENAL
+all: arsenal
+else ifeq ($(BUILD_CSF200R),1)
+FXMGR_BUILD_TYPE =.debug-arm
+CPU =aarch64
+SWTARGET =arm
+SWARCH =WRARM64
+TOOLCHAIN_ARCH_PATH =arm
+PLATFORM_STRING=csf200R
+ENABLE_KDUMP=0
+PREBUILT_PLATFORM=NINEELMS
+all: nineelms
+else ifeq ($(BUILD_ARM_VIRTUAL),1)
+FXMGR_BUILD_TYPE =.debug-arm
+CPU =aarch64
+SWTARGET =arm
+SWARCH =WRARM64
+TOOLCHAIN_ARCH_PATH =arm
+PLATFORM_STRING=csf1200
+ENABLE_KDUMP=0
+PREBUILT_PLATFORM=ARMV
+all: arm_virtual
+else
+        $(error BAZEL not support this platform)
+endif
+endif
+endif
+
+# Specific platform configurations
+ifeq ($(PLATFORM),smp)
+SWTARGET =$(PLATFORM)
+ENABLE_KDUMP=0
+PLATFORM_STRING =$(PLATFORM)
+PREBUILT_PLATFORM=smp
+all: smp
+endif
+
+ifeq ($(PLATFORM),ssp)
+SWTARGET =$(PLATFORM)
+MI_SUPPORT=yes
+PLATFORM_STRING =$(PLATFORM)
+ifeq ($(BUILD_SFR_CHROOT),1)
+SFR_CHROOT =sfr_
+endif
+PREBUILT_PLATFORM=ssp
+all: ssp
+endif
+
+SWTARGET_NO_VARIANT := $(SWTARGET)
+export SWTARGET := $(SWTARGET)$(LINUX_VARIANT)
+
+# Define current directory and DEV_ROOT
+current_dir := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+DEV_ROOT := ${current_dir}/../fxos/linux/wrlinux/export/images/$(SWTARGET)/rootfs-dev.tar.gz
+# Configuration based on platform
+ifeq ($(PLATFORM),fxplatform)
+ifeq ($(BUILD_FP3K),1)
+CONFIG =tpk_$(BUILD_TYPE)
+else ifeq ($(BUILD_FP4200),1)
+CONFIG =wa_$(BUILD_TYPE)
+else ifeq ($(BUILD_FP1K),1)
+CONFIG =wm_$(BUILD_TYPE)
+else ifeq ($(BUILD_CSF6100),1)
+CONFIG =wpk_$(BUILD_TYPE)
+else ifeq ($(BUILD_CSF1200),1)
+CONFIG =arm_$(BUILD_TYPE)
+else ifeq ($(BUILD_CSF200),1)
+CONFIG =arsenal_$(BUILD_TYPE)
+else ifeq ($(BUILD_CSF200R),1)
+CONFIG =nineelms_$(BUILD_TYPE)
+else ifeq ($(BUILD_ARM_VIRTUAL),1)
+CONFIG =arm_virtual_$(BUILD_TYPE)
+endif
+endif
+
+ifeq ($(PLATFORM),smp)
+CONFIG =smp_$(BUILD_TYPE)
+endif
+
+ifeq ($(PLATFORM),ssp)
+CONFIG =ssp_$(BUILD_TYPE)
+endif
+
+# Remap CONFIG to ASan/Valgrind variant when enabled.
+# The _asan/_valgrind configs in .bazelrc inherit from the _dbg base and
+# add --//:enable_asan=True or --//:enable_valgrind=True.
+ifeq ($(ENABLE_ASAN),1)
+CONFIG := $(subst _$(BUILD_TYPE),_asan,$(CONFIG))
+endif
+ifeq ($(ENABLE_VALGRIND),1)
+CONFIG := $(subst _$(BUILD_TYPE),_valgrind,$(CONFIG))
+endif
+
+# Crashkernel parameter setting
+ifeq ($(ENABLE_KDUMP),1)
+	ifeq ($(BUILD_CSF6100),1)
+		CRASHKERNEL_SIZE ?= 512
+	else ifeq ($(PLATFORM),ssp)
+		CRASHKERNEL_SIZE ?= 512
+	else ifeq ($(BUILD_FP4200),1)
+		CRASHKERNEL_SIZE ?= 512
+	else ifeq ($(BUILD_FP3K),1)
+		CRASHKERNEL_SIZE ?= 512
+	else
+		CRASHKERNEL_SIZE ?= 256
+	endif
+    ifeq ($(PLATFORM),ssp)
+        CRASHKERNEL_PARAM = crashkernel=0M,low crashkernel=$(CRASHKERNEL_SIZE)M softlockup_panic=1 oops=panic
+    else
+        CRASHKERNEL_PARAM = crashkernel=$(CRASHKERNEL_SIZE)M softlockup_panic=1 oops=panic crash_kexec_post_notifiers
+    endif
+else
+    CRASHKERNEL_PARAM =
+endif
+
+# Path and cache site exports
+# Cache site determination
+export PATH:=${WORKSPACE}:${PATH}:${WORKSPACE}/fxos/tools/bazel
+export MI_SUPPORT:=${MI_SUPPORT}
+$(info CACHE_SITE ${CACHE_SITE})
+
+ifeq ($(CACHE_SITE),)
+ip=$(shell df -kh /auto/stbu-tools/wrlinux | grep -v File | cut -d ':' -f 1 )
+$(info IP ${ip})
+hostname=$(shell  python -c "import socket; print socket.gethostbyaddr('${ip}')[0]; ")
+$(info HOSTNAME $(hostname))
+
+ifneq (, $(findstring bgl,$(hostname)))
+CACHE_SITE="blr"
+$(info CACHE_SITE $(CACHE_SITE))
+else
+CACHE_SITE=${hostname}
+endif
+endif
+
+# Remote cache server setup
+cache_opts:=
+
+VERSION=$(shell cat ${current_dir}/bazel_cache_version.txt | grep BAZEL_CACHE_VERSION | cut -d '=' -f2)
+
+ifeq ($(WRITE_BAZEL_CACHE),0)
+cache_opts := --remote_upload_local_results=false
+CACHE_REPO := engci-maven.cisco.com/artifactory/bazel-cache-fxos-generic
+else
+CACHE_REPO := engci-maven-master.cisco.com/artifactory/bazel-cache-fxos-generic-local
+endif
+
+# Version header update configuration based on PUT_NGEN_CODE
+ifeq ($(PUT_NGEN_CODE),1)
+VERSION_HEADER_UPDATE = 0
+endif
+
+# Check if ARTIFACTORY_TOKEN is empty
+ifneq ($(MAKECMDGOALS),clean)
+ifeq ($(ARTIFACTORY_TOKEN),)
+define ARTIFACTORY_TOKEN_ERROR
+
+================================================================================
+  ERROR: ARTIFACTORY_TOKEN is not set
+================================================================================
+
+  To fix this, follow these steps:
+
+  1. Generate your identity token:
+     https://confluence-eng-rtp2.cisco.com/conf/display/SBG/Generate+an+identity+token+in+artifactory
+
+  2. Add to your ~/.bashrc (recommended for persistence):
+
+     export ARTIFACTORY_USER=<your_cec_id>
+     export ARTIFACTORY_TOKEN=<your_identity_token>
+
+  3. Apply changes:  source ~/.bashrc
+
+  For more details, see: BAZEL_DOCS/BAZEL.md
+================================================================================
+
+endef
+$(error $(ARTIFACTORY_TOKEN_ERROR))
+endif
+endif
+
+ARTIFACTORY_USER ?= $(shell echo $$USER)
+
+# Coverity configuration
+COV_PATH := /auto/stbu-tools/fxplatform/coverity/cov-analysis-linux64-2024.12.0
+COV_BUILD_BIN := $(COV_PATH)/bin/cov-build
+COV_XML := $(COV_PATH)/config/coverity_config.xml
+COV_INTDIR := $(WORKSPACE)/image/intdir
+COV_HELPER := $(WORKSPACE)/fxos/tools/cov_helper.sh
+
+REMOTE_CACHE_SERVER:="https://${ARTIFACTORY_USER}:${ARTIFACTORY_TOKEN}@${CACHE_REPO}/fxplatform/uxbridge/latest/${PREBUILT_PLATFORM}/remote_cache/"
+
+ifeq ($(CACHE_TYPE), disk)
+    $(shell mkdir -p $(WORKSPACE)/disk_cache)
+    DISK_CACHE_PATH := $(WORKSPACE)/disk_cache
+    cache_type := --disk_cache=$(DISK_CACHE_PATH)
+else ifeq ($(CACHE_TYPE), no) # Release Builds
+    cache_type :=
+else ifeq ($(CACHE_TYPE), both)
+    $(shell mkdir -p $(WORKSPACE)/disk_cache)
+    DISK_CACHE_PATH := $(WORKSPACE)/disk_cache
+    cache_type := --disk_cache=$(DISK_CACHE_PATH) --remote_cache=$(REMOTE_CACHE_SERVER)
+else
+    cache_type := --remote_cache=$(REMOTE_CACHE_SERVER)
+endif
+
+ifeq ($(DISABLE_BAZEL_CACHE),0)
+bzl_bld_args=${cache_opts} ${cache_type}
+else
+bzl_bld_args=
+endif
+
+#------------------- COVERAGE ----------------------------
+ifeq ($(COVERAGE),1)
+bzl_bld_args += --copt --coverage --linkopt --coverage
+endif
+#---------------------------------------------------------
+bzl_bld_args+= $(verbose_flags)
+
+bzl_bld_args += $(EVENT_CONDITION)
+BAZEL_PROFILE_PATH = ${WORKSPACE}/bazel-profilelogs
+ANALYZE_LOGFILE = ${WORKSPACE}/bazel-profilelogs/analyze-profile.txt
+BUILD_EVENT_TEXT=--build_event_text_file=${BAZEL_PROFILE_PATH}
+EXECUTION_LOG=--execution_log_binary_file=${BAZEL_PROFILE_PATH}
+PROFILE_GZ=--profile=${BAZEL_PROFILE_PATH}
+$(shell mkdir -p $(BAZEL_PROFILE_PATH))
+$(info Bazel_PROFILE_LOGS_PATH $(BAZEL_PROFILE_PATH))
+
+# Profile paths and logs
+ifeq ($(ENABLE_PROFILE),1)
+SMP_TARGETS_PROFILE = ${BUILD_EVENT_TEXT}/smp_targets.txt ${EXECUTION_LOG}/smp_targets.log ${PROFILE_GZ}/smp_targets.gz
+SSP_TARGETS_PROFILE = ${BUILD_EVENT_TEXT}/ssp_targets.txt ${EXECUTION_LOG}/ssp_targets.log ${PROFILE_GZ}/ssp_targets.gz
+JAVA_PROFILE = ${BUILD_EVENT_TEXT}/java_targes.txt ${EXECUTION_LOG}/java_targets.log ${PROFILE_GZ}/java_targets.gz
+FXMGR_TOP_DEP = ${BUILD_EVENT_TEXT}/fxmgr_top_deps.txt ${EXECUTION_LOG}/fxmgr_top_deps.log ${PROFILE_GZ}/fxmgr_top_deps.gz
+FXMGR_CPP_PROFILE = ${BUILD_EVENT_TEXT}/fxmgrsam_cpp.log ${EXECUTION_LOG}/fxmgrsam_cpp_targes.log ${PROFILE_GZ}/fxmgrsam_cpp_targes.gz
+FXOS_TARGETS_PROFILE =  ${BUILD_EVENT_TEXT}/fxos_targets.txt ${EXECUTION_LOG}/fxos_targets.log ${PROFILE_GZ}/fxos_targets.gz
+endif
+
+ifeq ($(ENABLE_DEBUG_PROFILE),1)
+SMP_TARGETS_PROFILE = ${PROFILE_GZ}/smp_targets.gz
+SSP_TARGETS_PROFILE = ${PROFILE_GZ}/ssp_targets.gz
+JAVA_PROFILE = ${PROFILE_GZ}/java_targets.gz
+FXMGR_TOP_DEP = ${PROFILE_GZ}/fxmgr_top_deps.gz
+FXMGR_CPP_PROFILE = ${PROFILE_GZ}/fxmgrsam_cpp_targes.gz
+FXOS_TARGETS_PROFILE = ${PROFILE_GZ}/fxos_targets.gz
+endif
+
+#Set the PREBUILT value based on the build environment
+#Use prebuilt BitBake artifacts only in pre-commit environments
+#In local and production build environments, do not use prebuilt BitBake artifacts
+PREBUILT ?= no
+ifeq ($(PRE_COMMIT),yes)
+ifneq ($(USER),fpbesprd)
+	PREBUILT=yes
+endif
+endif
+
+NO_PREBUILT ?= no
+#force STOP utilizing the prebuilt bitbake artifacts
+ifeq ($(NO_PREBUILT),yes)
+	PREBUILT=no
+endif
+
+#Status file for prebuilt bitbake result communication
+PREBUILT_BB_STATUS_FILE := ${WORKSPACE}/.prebuilt_bb_status
+
+#Adding LINUX_IMAGES_DIR path as per platforms
+ifeq ($(SWTARGET_NO_VARIANT), arm)
+	LINUX_IMAGES_DIR := ${WORKSPACE}/fxos/linux/wrlinux-arm/export/images/${SWTARGET}
+else
+	LINUX_IMAGES_DIR := ${WORKSPACE}/fxos/linux/wrlinux/export/images/${SWTARGET}
+endif
+
+bazel_config= --config=${CONFIG}
+keysign_type = --//:keysign_type=${KEYSIGNTYPE}
+
+bzl_common_args=$(bazel_config)
+bzl_common_args+= $(keysign_type)
+bzl_common_args+= ${bzl_bld_args}
+
+$(info BAZEL_CACHE_ARGS ${bzl_bld_args})
+
+# Bazel Build commands
+ifeq ($(COV_BUILD),1)
+ifeq ($(GEN_INTDIR),1)
+# GEN_INTDIR=1: Full cov-build to generate intdir, export json, push to artifactory
+bzl_common_args+=--output_groups=default
+$(shell mkdir -p $(COV_INTDIR))
+BAZEL_BUILD_CMD=$(COV_BUILD_BIN) -c $(COV_XML) --dir $(COV_INTDIR) --bazel --bazel-extra-compile-mnemonic CxxCompile bazel build $(bzl_common_args)
+else
+# COV_BUILD=1 but GEN_INTDIR=0: Regular build for desktop analysis
+BAZEL_BUILD_CMD= date; time bazel build $(bzl_common_args)
+endif
+else
+# COV_BUILD=0: Regular build
+BAZEL_BUILD_CMD= date; time bazel build $(bzl_common_args)
+endif
+BAZEL_RUN_CMD= date; time bazel run ${bzl_common_args}
+SANDBOX_WRITABLE_PATH:=--sandbox_writable_path=${WORKSPACE} --experimental_ui_max_stdouterr_bytes=10485760
+
+bazel_setup: gen_netrc check_bazel_mod_graph
+init_sysroot: bazel_setup swims_check linux_bazel java prebuilds
+build_fxmgr: install_fxmgr sign_fxmgr zip_mibs
+analyzes-stardoc: analyze-profile stardoc
+tpk: init_sysroot fxos_bazel linux_rootfs build_fxmgr fp3k_sign_fxos
+wa: init_sysroot fxos_bazel linux_rootfs build_fxmgr fp4200_sign_fxos
+arm: init_sysroot fxos_bazel linux_rootfs build_fxmgr csf1200_sign_fxos
+wm: init_sysroot fxos_bazel linux_rootfs build_fxmgr fp1k_sign_fxos
+ssp: bazel_setup swims_check linux_bazel ssp_bazel linux_rootfs sign_ssp
+smp: bazel_setup swims_check linux_bazel  smp_bazel linux_rootfs smp_tar
+arm_virtual: bazel_setup swims_check linux_bazel arm_virtual_targets linux_rootfs arm_virtual_tar
+wpk: init_sysroot fxos_bazel linux_rootfs build_fxmgr csf6100_sign_fxos
+arsenal: init_sysroot fxos_bazel linux_rootfs build_fxmgr csf200_sign_fxos
+nineelms: init_sysroot fxos_bazel linux_rootfs build_fxmgr csf200R_sign_fxos
+
+#ARTIFACTORY_TOKEN is set. Attempting to run 'bazel mod graph
+check_bazel_mod_graph:
+	@echo "ARTIFACTORY_TOKEN is set. Attempting to run 'bazel mod graph'..."
+	@if ! bazel mod graph; then \
+		echo "ARTIFACTORY_TOKEN expired or invalid. Please check it. You can refer to the BAZEL.md file."; \
+	exit 1; \
+	fi
+	@echo "'bazel mod graph' succeeded. Ready for next build steps."
+
+# Create .netrc file for artifactory authentication
+gen_netrc:
+	@echo "Generating .netrc file at ${WORKSPACE}"
+	@echo "machine engci-maven.cisco.com" > ${WORKSPACE}/.netrc
+	@echo "login ${ARTIFACTORY_USER}" >> ${WORKSPACE}/.netrc
+	@echo "password ${ARTIFACTORY_TOKEN}" >> ${WORKSPACE}/.netrc
+	@chmod 600 ${WORKSPACE}/.netrc
+	@echo ".netrc file created successfully"
+
+global_declaration:
+	@echo -en "WORKSPACE=\"${WORKSPACE}\"\nBUILD_TYPE=\"${BUILD_TYPE}\"\nFXMGR_BUILD_TYPE=\"${FXMGR_BUILD_TYPE}\"\nCONFIG=\"${CONFIG}\"\nSWTARGET=\"${SWTARGET_NO_VARIANT}\"\nCPU=\"${CPU}\"\nWRITE_BAZEL_CACHE=\"${WRITE_BAZEL_CACHE}\"\nDISABLE_BAZEL_CACHE=\"${DISABLE_BAZEL_CACHE}\"\nKEYSIGNTYPE=\"${KEYSIGNTYPE}\"\nFXMGR_DUMMY=\"${FXMGR_DUMMY}\"\nBUILD_SFR_CHROOT=\"${BUILD_SFR_CHROOT}\"\nSFR_CHROOT=\"${SFR_CHROOT}\"\nSWARCH=\"${SWARCH}\"\nDEBUG_ROOTFS=\"${DEBUG_ROOTFS}\"\nBUILD_VERSION=\"${BUILD_VERSION}\"\nVERSION_ENABLE=\"${VERSION_ENABLE}\"\nTOOLCHAIN_ARCH_PATH=\"${TOOLCHAIN_ARCH_PATH}\"\nWR_USE_CANDIDATE=\"${WR_USE_CANDIDATE}\"\nSWIMS_TICKET_FILEPATH=\"${SWIMS_TICKET_FILEPATH}\"\nMI_SUPPORT=\"${MI_SUPPORT}\"\nENABLE_KDUMP=\"$(ENABLE_KDUMP)\"\nCRASHKERNEL_PARAM=\"$(CRASHKERNEL_PARAM)\"\nBUILD_ARM_VIRTUAL=\"$(BUILD_ARM_VIRTUAL)\"\nENABLE_PROFILE=\"$(ENABLE_PROFILE)\"\nBAZEL_OUT=\"${WORKSPACE}/bazel-out/${CPU}-${BUILD_TYPE}-${PLATFORM_STRING}/bin\"\nBUILD_WPK_SIM=\"${BUILD_WPK_SIM}\"\nENABLE_DEBUG_PROFILE=\"$(ENABLE_DEBUG_PROFILE)\"\nLINUX_VARIANT=\"$(LINUX_VARIANT)\"\nVERSION_HEADER_UPDATE=\"${VERSION_HEADER_UPDATE}\"\n" > $(current_dir)/../global_variable_declaration.sh
+	@echo -en "PLATFORM_STRING=\"${PLATFORM_STRING}\"\nRELEASE=\"${RELEASE}\"\n" >> $(current_dir)/../global_variable_declaration.sh
+	@echo 'TOOLROOT_x86_64="'$$(cat ${WORKSPACE}/fxos/tools/toolroot-x86)'"' >> ${current_dir}/../global_variable_declaration.sh
+	@echo 'TOOLROOT_ARM64="'$$(cat ${WORKSPACE}/fxos/tools/toolroot-arm)'"'>> ${current_dir}/../global_variable_declaration.sh
+	@echo -en "ENABLE_ASAN=\"$(ENABLE_ASAN)\"\nENABLE_VALGRIND=\"$(ENABLE_VALGRIND)\"\n" >> ${current_dir}/../global_variable_declaration.sh
+	@echo -en "WORK_DIR=${WORKSPACE}\n" >> ${current_dir}/../global_variable_declaration.sh
+
+.PHONY: linux_bazel prebuilt_bb
+
+#Download the prebuilt bitbake artifacts
+#This target runs the prebuilt_bb.sh script which displays fancy progress indicators
+#and writes the result status to PREBUILT_BB_STATUS_FILE
+prebuilt_bb:
+ifeq ($(PREBUILT),yes)
+	@(cd ${WORKSPACE} && ./fxos/tools/prebuilt_bb.sh ${PREBUILT_PLATFORM} ${SWTARGET} ${WORKSPACE})
+else
+	@echo "1" > ${PREBUILT_BB_STATUS_FILE}
+endif
+
+# Bitbake compilation As in MAKEWAY
+# Now reads status from the file written by prebuilt_bb target
+linux_bazel: prebuilt_bb global_declaration
+	@BUILD_NEEDED=$$(cat ${PREBUILT_BB_STATUS_FILE} 2>/dev/null || echo "1"); \
+	if [ "$$BUILD_NEEDED" = "1" ]; then \
+		echo "[PREBUILT-BB] Running Normal BitBake Build (prebuilt not utilized)"; \
+		echo ""; \
+		time ( \
+			make -C ${WORKSPACE}/fxos/linux PROJECT=${SWTARGET} && \
+			make -C ${WORKSPACE}/linux TARGET=${SWTARGET} LINUX_DEV_ROOT=${LINUX_IMAGES_DIR}/rootfs-dev.tar.gz \
+		); \
+	else \
+		echo "[PREBUILT-BB] Using Prebuilt BitBake Artifacts (skipping BitBake compilation)"; \
+		echo ""; \
+		time ( \
+			make -C ${WORKSPACE}/linux TARGET=${SWTARGET} LINUX_DEV_ROOT=${LINUX_IMAGES_DIR}/rootfs-dev.tar.gz \
+		); \
+	fi
+	(cd ${WORKSPACE}/linux && ./fix_linker_scripts.sh)
+
+# Modules compilation part with respect to platforms
+smp_bazel:
+	${BAZEL_BUILD_CMD} //fxos:smp_targets $(SMP_TARGETS_PROFILE)
+ifeq ($(COV_BUILD),1)
+ifeq ($(GEN_INTDIR),1)
+	@$(MAKE) -f Makefile.bazel cov_gen_intdir_post
+else
+	@$(MAKE) -f Makefile.bazel cov_desktop_analysis
+endif
+endif
+	${BAZEL_RUN_CMD} //fxos:smp_scripts
+
+ssp_bazel:
+	${BAZEL_RUN_CMD} //fxos/infrastructure/ccs/ccs_lib/messaging:proto_rule
+	${BAZEL_BUILD_CMD} //fxos:ssp_targets $(SSP_TARGETS_PROFILE)
+ifeq ($(COV_BUILD),1)
+ifeq ($(GEN_INTDIR),1)
+	@$(MAKE) -f Makefile.bazel cov_gen_intdir_post
+else
+	@$(MAKE) -f Makefile.bazel cov_desktop_analysis
+endif
+endif
+	${BAZEL_RUN_CMD} //fxos:ssp_scripts
+
+linux_rootfs:
+	${BAZEL_RUN_CMD} //fxos:linux_rootfs
+
+java:
+ifeq ($(PUT_NGEN_CODE),1)
+	(cd ${WORKSPACE} && ./fxos/tools/prebuilt_fxmgr.sh md5_upload ${PREBUILT_PLATFORM})
+	date; time bazel build --noremote_accept_cached ${bzl_bld_args} --java_runtime_version=remotejdk_11 //fxmgr/ngen:all $(JAVA_PROFILE); \
+	date; time bazel run --noremote_accept_cached --java_runtime_version=remotejdk_11 //fxmgr/ngen:generate; \
+	(cd ${WORKSPACE} && ./fxos/tools/prebuilt_fxmgr.sh files_upload ${PREBUILT_PLATFORM})
+else
+ifeq ($(PRE_COMMIT),yes)
+	@if (cd ${WORKSPACE} && ./fxos/tools/prebuilt_fxmgr.sh files_pull ${PREBUILT_PLATFORM}); then \
+		echo ""; \
+		echo "[PREBUILT-FXMGR] Files pulled and extracted successfully. Skipping Java Ngen."; \
+		echo ""; \
+	else \
+		echo ""; \
+		echo "[PREBUILT-FXMGR] Files pull failed or MD5 differences found. Running Java Ngen..."; \
+		echo ""; \
+		date; time bazel build --noremote_accept_cached ${bzl_bld_args} --java_runtime_version=remotejdk_11 //fxmgr/ngen:all $(JAVA_PROFILE); \
+		date; time bazel run --noremote_accept_cached --java_runtime_version=remotejdk_11 //fxmgr/ngen:generate; \
+	fi
+else
+	@echo "PRE_COMMIT is not set to 'yes'. Running Java Ngen..."; \
+	date; time bazel build --noremote_accept_cached ${bzl_bld_args} --java_runtime_version=remotejdk_11 //fxmgr/ngen:all $(JAVA_PROFILE); \
+	date; time bazel run --noremote_accept_cached --java_runtime_version=remotejdk_11 //fxmgr/ngen:generate;
+endif
+endif
+
+prebuilds:
+	@echo -en "WORKSPACE=${WORKSPACE}\nTYPE=${FXMGR_BUILD_TYPE}\n" > $(current_dir)/../fxmgr/sam/src/bazel_env_var.sh
+	@echo -en "LIB_OUT_PUBLIC=${WORKSPACE}/fxmgr/sam/src/${FXMGR_BUILD_TYPE}/lib.out/public\n" >> ${current_dir}/../fxmgr/sam/src/bazel_env_var.sh
+	@echo -en "LIB_OUT_PPRIVATE=${WORKSPACE}/fxmgr/sam/src/${FXMGR_BUILD_TYPE}/lib.out/private\n" >> ${current_dir}/../fxmgr/sam/src/bazel_env_var.sh
+	${BAZEL_RUN_CMD} //fxmgr/sam/src/external/third-party:fxmgr_samSrcExternal_third-party
+	${BAZEL_RUN_CMD} //fxmgr/sam/src/external/cmpi:external_cmpi
+	${BAZEL_RUN_CMD} //fxmgr:tar_untar_script
+
+fxos_bazel:
+	${BAZEL_BUILD_CMD} //fxos:fxplatform_targets $(SANDBOX_WRITABLE_PATH) $(FXOS_TARGETS_PROFILE)
+ifeq ($(COV_BUILD),1)
+ifeq ($(GEN_INTDIR),1)
+	@$(MAKE) -f Makefile.bazel cov_gen_intdir_post
+else
+	@$(MAKE) -f Makefile.bazel cov_desktop_analysis
+endif
+endif
+	${BAZEL_RUN_CMD} //fxos:fxplatformScripts
+
+arm_virtual_targets:
+	${BAZEL_BUILD_CMD} //fxos:arm_virtual_targets
+ifeq ($(COV_BUILD),1)
+ifeq ($(GEN_INTDIR),1)
+	@$(MAKE) -f Makefile.bazel cov_gen_intdir_post
+else
+	@$(MAKE) -f Makefile.bazel cov_desktop_analysis
+endif
+endif
+	${BAZEL_RUN_CMD} //fxos:fxplatformScripts
+
+# signing part with respect to platforms
+sign_fxmgr: global_declaration
+	${BAZEL_RUN_CMD} //fxmgr/sam/src/build/images-kp:sign_fxmgr
+
+install_fxmgr: global_declaration
+	${BAZEL_RUN_CMD} //fxmgr/sam/src/build/images-kp:install_kp_script
+	${BAZEL_RUN_CMD} //fxmgr:sam_install_script
+
+zip_mibs:
+	${BAZEL_RUN_CMD} //fxmgr/sam/src:zip_mibs_script
+
+csf1200_sign_fxos: global_declaration 
+	${BAZEL_RUN_CMD} //fxos:arm_platform
+
+fp3k_sign_fxos: global_declaration 
+	${BAZEL_RUN_CMD} //fxos:tpk_platform
+
+csf200_sign_fxos: global_declaration
+	${BAZEL_RUN_CMD} //fxos:arsenal_platform
+
+csf200R_sign_fxos: global_declaration
+	${BAZEL_RUN_CMD} //fxos:nineelms_platform
+
+fp4200_sign_fxos: global_declaration
+	${BAZEL_RUN_CMD} //fxos:wa_platform
+
+fp1k_sign_fxos: global_declaration
+	${BAZEL_RUN_CMD} //fxos:wm_platform
+
+csf6100_sign_fxos: global_declaration
+	${BAZEL_RUN_CMD} //fxos:wpk_platform
+
+smp_tar: global_declaration
+	${BAZEL_RUN_CMD} //fxos:ssp_smp_arm_virtual_signing
+
+sign_ssp: global_declaration
+	${BAZEL_RUN_CMD} //fxos:ssp_smp_arm_virtual_signing
+
+arm_virtual_tar: global_declaration
+	${BAZEL_RUN_CMD} //fxos:ssp_smp_arm_virtual_signing
+
+# Unittest in Bazel
+unittest_bazel:
+	@bazel test ${bzl_bld_args} --config=host_cpp_x86_64 //fxos/infrastructure/ssp-crashinfo/unittest:test_exec.out //fxos/infrastructure/ssp-syslog/unittest:test_exec.out
+
+get_token_script := $(abspath $(current_dir)/../fxos/tools/get_build_session_token.sh)
+BUILD_SESSION_TOKEN ?= $(shell $(get_token_script) "$(KEYSIGNTYPE)")
+ifneq ($(BUILD_SESSION_TOKEN),)
+    export SWIMS_TOKEN_ENV_VAR=env SWIMS_OVERRIDE_TICKET_CLI_PARAM_WITH_ENV=True SWIMS_TREAT_TICKET_AS_TOKEN=True SWIMS_SESSION_TOKEN=$(BUILD_SESSION_TOKEN)
+endif
+ 
+CHECK_TICKET_ARGS :=
+ifeq ($(PRE_COMMIT),yes)
+        CHECK_TICKET_ARGS := -T $(HOME)/.swims-tickets-precommit
+endif
+
+ifeq ($(BUILD_SESSION_TOKEN),)
+swims_check:
+	@echo "Inside swims check, removed swims ticket check"
+else
+swims_check:
+	@echo "Inside swims check, removed swims token check as new tokens created for each build"
+endif
+
+#--------------------------- Bazel Profile Analysing -------------------------------------------------
+analyze-profile:
+ifeq ($(shell [ "$(ENABLE_PROFILE)" = "1" ] || [ "$(ENABLE_DEBUG_PROFILE)" = "1" ] && echo true),true)
+ifeq ($(PROFILE_ENABLE_ANALYZE),1)
+        @echo "Analyzing profiles and storing logs in $(ANALYZE_LOGFILE)..."
+        @rm -f $(ANALYZE_LOGFILE) # Remove the log file if it exists to start fresh
+        @for file in $(wildcard ${WORKSPACE}/bazel-profilelogs/*.gz); do \
+                echo "Analyzing $$file" >> $(ANALYZE_LOGFILE); \
+                bazel analyze-profile "$$file" >> $(ANALYZE_LOGFILE) 2>&1; \
+        done
+else
+	@echo "PROFILE_ENABLE_ANALYZE is not set to 1. Skipping analysis."
+endif
+else
+	@echo "ENABLE_PROFILE or ENABLE_DEBUG_PROFILE is not set to 1. Skipping analysis."
+endif
+#---------------------------------------------------------------------------------------------------
+
+#--------------------------- Bazel Clean Commands -------------------
+# clean will remove bazel build outputs but also the entire Bazel cache,
+# including external repositories, tools, and other cached artifacts.
+clean: global_declaration
+	${BAZEL_RUN_CMD} //fxos:clean
+	@bazel clean --expunge
+#--------------------------------------------------------------------
+
+#--------------------------- Bazel Stardoc ------------------------------
+stardoc:
+	${BAZEL_BUILD_CMD} //fxos:install_stardoc ${SANDBOX_WRITABLE_PATH}
+#------------------------------------------------------------------------
+
+#--------------------------- Coverity Desktop Analysis ------------------
+# Run coverity helper script for intdir generation (GEN_INTDIR=1)
+cov_gen_intdir_post:
+	@WORKSPACE=$(WORKSPACE) PREBUILT_PLATFORM=$(PREBUILT_PLATFORM) \
+		ARTIFACTORY_USER=$(ARTIFACTORY_USER) ARTIFACTORY_TOKEN=$(ARTIFACTORY_TOKEN) \
+		$(COV_HELPER) gen_intdir
+
+# Run coverity helper script for desktop analysis (COV_BUILD=1 only)
+cov_desktop_analysis:
+	@WORKSPACE=$(WORKSPACE) PREBUILT_PLATFORM=$(PREBUILT_PLATFORM) \
+		ARTIFACTORY_USER=$(ARTIFACTORY_USER) ARTIFACTORY_TOKEN=$(ARTIFACTORY_TOKEN) \
+		$(COV_HELPER) desktop_analysis
+#------------------------------------------------------------------------

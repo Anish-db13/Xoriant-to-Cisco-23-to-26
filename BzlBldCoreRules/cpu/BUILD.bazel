@@ -1,0 +1,14 @@
+#------------------------------------------------------------------
+# Copyright (c) 2025-2026 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+load("//:fp_rules/cpu_constraints.bzl", "declare_cpu_constraints")
+
+constraint_setting(
+    name = "fxos_cpu",
+)
+
+# Generates constraint_value rules for every CPU × build-type combination.
+# See cpu_constraints.bzl for the full list of CPUs and build types.
+declare_cpu_constraints()

@@ -1,0 +1,52 @@
+services:
+  # This VM acts as runner with independent cache for performance
+
+# b18-vms-vm0216 (Scheduler + Primary Storage)
+#     ↓ (work assignment + artifact storage)
+# b18-vms-vm1044 (Runner + Hybrid Storage)
+#     ↓ (execution + local caching)
+
+  storage-0:
+    image: ghcr.io/buildbarn/bb-storage:20250213T085125Z-2600f22
+    command:
+    - /config/storage.jsonnet
+    expose:
+    - 8981
+    - 9980
+    ports:
+    - 8981:8981
+    - 9980:9980
+    volumes:
+    - ./config:/config
+    - ./volumes/storage-ac-0:/storage-ac
+    - ./volumes/storage-cas-0:/storage-cas
+
+  runner-installer:
+    image: ghcr.io/buildbarn/bb-runner-installer:20250201T092335Z-31d23d1
+    volumes:
+    - ./volumes/bb:/bb
+
+  worker-hardlinking-fxos:
+    image: ghcr.io/buildbarn/bb-worker:20250201T092335Z-31d23d1
+    command:
+    - /config/worker-hardlinking-fxos.jsonnet
+    volumes:
+    - ./config:/config
+    - ./volumes/worker-hardlinking-fxos:/worker
+
+  runner-hardlinking-fxos:
+    image: dockerhub.cisco.com/firepower-build-docker/fxos/fxos_dev_builder:lts21-FXOS_2_11_1-31
+    entrypoint:
+    - /usr/bin/sh
+    - -c
+    - while ! test -f /bb/installed; do sleep 1; done; exec /bb/tini -v -- /bb/bb_runner /config/runner.jsonnet
+    network_mode: none
+    volumes:
+    - /auto/stbu-tools:/auto/stbu-tools
+    - ./config:/config
+    - ./volumes/bb:/bb
+    - ./volumes/worker-hardlinking-fxos:/worker
+    depends_on:
+    - runner-installer
+
+

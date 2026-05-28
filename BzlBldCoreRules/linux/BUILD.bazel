@@ -1,0 +1,36 @@
+#------------------------------------------------------------------
+# Copyright (c) 2025-2026 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+load("//:fp_rules/platform_lib.bzl", "platform_lib_filegroup")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "linux_headers",
+    srcs = glob([
+        "*/root/**/*.h",
+        "*/root/usr/include/**",
+    ]),
+)
+
+filegroup(
+    name = "linux_libs",
+    srcs =
+        glob([
+            "*/root/usr/lib64/**/*",
+            "*/root/lib64/**/*",
+        ]),
+)
+
+filegroup(
+    name = "linux_makefiles",
+    srcs = glob(["Makefile*"]),
+)
+
+platform_lib_filegroup("libfpga", "libfpga-common.a")
+
+platform_lib_filegroup("libssl", "libssl.a")
+
+platform_lib_filegroup("libcrypto", "libcrypto.a")

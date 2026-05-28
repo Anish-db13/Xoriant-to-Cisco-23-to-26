@@ -1,0 +1,186 @@
+#------------------------------------------------------------------
+# Copyright (c) 2025-2026 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+load(":config.bzl", "BUILD_TYPES", "PLATFORMS")
+load("//:fp_rules/groups.bzl", "declare_config_groups")
+load("@bazel_skylib//lib:selects.bzl", "selects")
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag", "string_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "Image_Makefiles",
+    srcs = glob(["image/**"]),
+)
+
+filegroup(
+    name = "latest_build",
+    srcs = glob(["image/**/latest_build_info.txt"]),
+)
+
+filegroup(
+    name = "tpk_json",
+    srcs = glob(["image/**/build_tpk.json"]),
+)
+
+filegroup(
+    name = "wa_json",
+    srcs = glob(["image/**/build_wa.json"]),
+)
+
+filegroup(
+    name = "wm_json",
+    srcs = glob(["image/**/build_kp.json"]),
+)
+
+filegroup(
+    name = "wpk_json",
+    srcs = glob(["image/**/build_wpk.json"]),
+)
+
+filegroup(
+    name = "arm_json",
+    srcs = glob(["image/**/build_victoria.json"]),
+)
+
+filegroup(
+    name = "arsenal_json",
+    srcs = glob(["image/**/build_arsenal.json"]),
+)
+
+filegroup(
+    name = "nineelms_json",
+    srcs = glob(["image/**/build_nineelms.json"]),
+)
+
+selects.config_setting_group(
+    name = "config_group",
+    match_any = [
+        "@fxos//cpu:tpk_x86_64_release",
+        "@fxos//cpu:wa_x86_64_release",
+        "@fxos//cpu:wm_x86_64_release",
+        "@fxos//cpu:wpk_x86_64_release",
+        "@fxos//cpu:ssp_x86_64_release",
+        "@fxos//cpu:smp_x86_64_release",
+        "@fxos//cpu:arm_virtual_aarch64_release",
+        "@fxos//cpu:arsenal_aarch64_release",
+        "@fxos//cpu:nineelms_aarch64_release",
+        "@fxos//cpu:arm_aarch64_release",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# Generates per-platform and per-platform-per-build-type config_setting_group rules.
+# See groups.bzl for the full platform-to-CPU mapping.
+declare_config_groups()
+
+selects.config_setting_group(
+    name = "fxos_group",
+    match_any = [
+        "@fxos//cpu:tpk_group",
+        "@fxos//cpu:wa_group",
+        "@fxos//cpu:wm_group",
+        "@fxos//cpu:wpk_group",
+    ],
+)
+
+selects.config_setting_group(
+    name = "fxos_dev_group",
+    match_any = [
+        "@fxos//cpu:tpk_x86_64_dev",
+        "@fxos//cpu:wa_x86_64_dev",
+        "@fxos//cpu:wm_x86_64_dev",
+        "@fxos//cpu:wpk_x86_64_dev",
+    ],
+)
+
+selects.config_setting_group(
+    name = "aarch64_group",
+    match_any = [
+        "@fxos//cpu:arm_aarch64_dbg",
+        "@fxos//cpu:arm_aarch64_release",
+        "@fxos//cpu:arsenal_aarch64_dbg",
+        "@fxos//cpu:arsenal_aarch64_release",
+        "@fxos//cpu:nineelms_aarch64_dbg",
+        "@fxos//cpu:nineelms_aarch64_release",
+    ],
+)
+
+selects.config_setting_group(
+    name = "aarch64_dev_group",
+    match_any = [
+        "@fxos//cpu:arm_aarch64_dev",
+        "@fxos//cpu:arsenal_aarch64_dev",
+        "@fxos//cpu:nineelms_aarch64_dev",
+    ],
+)
+
+filegroup(
+    name = "bzl_srcs",
+    srcs = glob(
+        ["fp_rules/*.bzl"],
+        exclude = ["fp_rules/macros.bzl"],
+    ) + ["config.bzl"],
+)
+
+######################### Used this flag in fxos/infrastructure/csp/csp-sign/BUILD.bazel #######
+string_flag(
+    name = "keysign_type",
+    build_setting_default = "DEV",
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "KEYSIGNTYPE_DEV",
+    flag_values = {":keysign_type": "DEV"},
+)
+
+config_setting(
+    name = "KEYSIGNTYPE_REL",
+    flag_values = {":keysign_type": "REL"},
+)
+##################################################################################################
+
+################## Used this flag in fxos/fxos_inc.bzl file ######################################
+string_flag(
+    name = "Debug",
+    build_setting_default = "",
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "Debug_on",
+    flag_values = {":Debug": "on"},
+)
+
+config_setting(
+    name = "Debug_off",
+    flag_values = {":Debug": ""},
+)
+##################################################################################################
+
+################## ASan/LSan and Valgrind build flags ###########################################
+bool_flag(
+    name = "enable_asan",
+    build_setting_default = False,
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "asan_enabled",
+    flag_values = {":enable_asan": "True"},
+)
+
+bool_flag(
+    name = "enable_valgrind",
+    build_setting_default = False,
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "valgrind_enabled",
+    flag_values = {":enable_valgrind": "True"},
+)
+##################################################################################################

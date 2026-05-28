@@ -1,0 +1,13 @@
+#------------------------------------------------------------------
+# Copyright (c) 2025-2026 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+load("//:fp_rules/platforms.bzl", "declare_platforms")
+
+package(default_visibility = ["//visibility:public"])
+
+# Generates platform rules for every platform × build-type combination,
+# plus host_x86_64 and host_cpp_x86_64.
+# See platforms.bzl for the full platform-to-CPU mapping.
+declare_platforms()

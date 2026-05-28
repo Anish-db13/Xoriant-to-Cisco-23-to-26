@@ -1,0 +1,32 @@
+#------------------------------------------------------------------
+# Copyright (c) 2025 by Cisco Systems, Inc.
+# All rights reserved.
+#------------------------------------------------------------------
+
+# toolchain/BUILD
+load("@fxos//toolchain:toolchain.bzl", "compatible_compilers", "fxos_toolchain", "host_compilers", "host_toolchain", "relocatable_toolchain")
+
+[
+    fxos_toolchain(
+        name = name,
+        target_compatible_with = [
+            "@platforms//os:linux",
+            compiler,
+        ],
+    )
+    for name, compiler in compatible_compilers.items()
+]
+
+[
+    host_toolchain(
+        name = name,
+        target_compatible_with = [
+            host_compiler,
+        ],
+    )
+    for name, host_compiler in host_compilers.items()
+]
+
+[
+    relocatable_toolchain(),
+]
